@@ -2729,3 +2729,7 @@ Markus: remove the last row (push back if wrong). Removed; to keep the at-a-glan
 ## Session 38, continued — 2026-11-26 — Monatsabschluss: explanation line removed
 
 Markus: remove the explaining text above the table. Done.
+
+## Session 38, continued — 2026-11-29 — Planung chart: Jahresanfang in its own colour
+
+Markus: in Planung's "Budget vs. Ausgaben + Rücklagen", show the Jahresanfang in a different colour (green without it + Jahresanfang = Budget as now); negative → red comment next to the bar. **Built (`BudgetChart` in `Planung.jsx`, SPEC §3c):** stacked green + blue (`--color-computed`, as the Jahresanfang figures in the cards) using `startCash` (Jahresanfang − Puffer); negative → green bar only plus red note; legend "Budget ohne Jahresanfang · Jahresanfang". Harness: 2026 bar split; 2025 (no start cash in the mock) all green. The negative case is untested in the harness (mock data has none). 307 tests, lint, build pass.

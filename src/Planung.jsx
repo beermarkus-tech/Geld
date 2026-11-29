@@ -575,6 +575,8 @@ function BudgetChart({ years }) {
   const bars = years.map((y) => ({
     year: y.year,
     budget: Math.max(0, y.budget),
+    // the starting cash in the Budget (Jahresanfang after the Puffer; Nov 2026, Markus: its own colour)
+    start: y.startCash,
     ausgaben: Math.max(0, -y.ausgaben),
     ruecklagen: Math.max(0, -y.einbezahlt),
   }))
@@ -588,8 +590,14 @@ function BudgetChart({ years }) {
           <div key={b.year} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1">
             <span className="row-span-2 font-semibold">{b.year}</span>
             <div className="flex items-center gap-2">
-              <div className="h-4 rounded-sm bg-[var(--color-income)]" style={{ width: pct(b.budget) }} />
+              {/* Budget = the year's own money (green) + the Jahresanfang (blue); a negative Jahresanfang is
+                  already taken off the green bar and named in red next to it. */}
+              <div className="flex h-4" style={{ width: pct(b.budget) }}>
+                <div className={`h-full bg-[var(--color-income)] ${b.start > 0 ? 'rounded-l-sm' : 'rounded-sm'}`} style={{ width: `${(Math.max(0, b.budget - Math.max(0, b.start)) / (b.budget || 1)) * 100}%` }} />
+                {b.start > 0 && <div className="h-full rounded-r-sm bg-[var(--color-computed)]" style={{ width: `${(Math.min(b.start, b.budget) / (b.budget || 1)) * 100}%` }} />}
+              </div>
               <span className="tabular-figure whitespace-nowrap">{euro(b.budget)}</span>
+              {b.start < 0 && <span className="whitespace-nowrap text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
             </div>
             <div className="flex items-center gap-2">
               <div className="flex h-4" style={{ width: pct(b.ausgaben + b.ruecklagen) }}>
@@ -602,7 +610,8 @@ function BudgetChart({ years }) {
         ))}
       </div>
       <div className="mt-3 flex gap-4 text-xs text-[var(--color-text-muted)]">
-        <Legend color="var(--color-income)" label="Budget" />
+        <Legend color="var(--color-income)" label="Budget ohne Jahresanfang" />
+        <Legend color="var(--color-computed)" label="Jahresanfang" />
         <Legend color="var(--color-expense)" label="Ausgaben" />
         <Legend color="var(--color-savings)" label="Rücklagen" />
       </div>
