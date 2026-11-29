@@ -85,7 +85,7 @@ function Card({ card, flash, collapsed, onToggle, onOpenRow, onOpenTag, onOpenVe
         <>
       {budgetDeviation(card) !== 0 && (
         <p className="text-xs text-[var(--color-plan-off)]">
-          Hinweis: Das Budget (Plan1) von {euro(card.budget)} weicht um {euro(Math.abs(budgetDeviation(card)))} von Gesamt ({euro(card.booked + card.planned)}) ab — Plan1 prüfen.
+          Hinweis: Das Budget (Plan) von {euro(card.budget)} weicht um {euro(Math.abs(budgetDeviation(card)))} von Gesamt ({euro(card.booked + card.planned)}) ab — Plan prüfen.
         </p>
       )}
       {card.outside !== 0 && (

@@ -208,3 +208,15 @@ describe('urlaubeOverview', () => {
     expect(urlaubeOverview({ ...base, categoryId: null })).toEqual({ holidays: [], years: [], untagged: 0, outside: 0, untaggedTxs: { ids: [], year: null }, outsideTxs: { ids: [], year: null } })
   })
 })
+
+describe('next year planned in Plan0', () => {
+  it('a year without Plan1 figures for a holiday reads its Plan0; once Plan1 has figures, Plan1 only', () => {
+    const extra = [b(2027, 3, -40000, 'it', { planVersion: 'plan0' }), b(2027, 5, 1000, 'it-sub', { planVersion: 'plan0', categoryId: 'sonst-einn' })]
+    const it26 = (o) => o.holidays.find((h) => h.tag.id === 'it')
+    const o = urlaubeOverview({ ...base, budgets: [...budgets, ...extra] })
+    expect(it26(o).planned).toBe(-50000 - 40000 + 1000) // 2026 Plan1 (Sept) + 2027 Plan0 incl. its subvention
+    // 2026 has Plan1 for Italien, so 2026's Plan0 line (-9) is ignored
+    const o2 = urlaubeOverview({ ...base, budgets: [...budgets, ...extra, b(2027, 4, -45000, 'it')] })
+    expect(it26(o2).planned).toBe(-50000 - 45000) // 2027 now has Plan1 → its Plan0 is ignored
+  })
+})

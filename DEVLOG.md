@@ -2733,3 +2733,7 @@ Markus: remove the explaining text above the table. Done.
 ## Session 38, continued — 2026-11-29 — Planung chart: Jahresanfang in its own colour
 
 Markus: in Planung's "Budget vs. Ausgaben + Rücklagen", show the Jahresanfang in a different colour (green without it + Jahresanfang = Budget as now); negative → red comment next to the bar. **Built (`BudgetChart` in `Planung.jsx`, SPEC §3c):** stacked green + blue (`--color-computed`, as the Jahresanfang figures in the cards) using `startCash` (Jahresanfang − Puffer); negative → green bar only plus red note; legend "Budget ohne Jahresanfang · Jahresanfang". Harness: 2026 bar split; 2025 (no start cash in the mock) all green. The negative case is untested in the harness (mock data has none). 307 tests, lint, build pass.
+
+## Session 38, continued — 2026-11-29 — Urlaube: next year's Plan0 counts
+
+Markus: "Noch zu buchen" missed next year's amounts. Harness showed the sums already run over all years; cause confirmed by Markus: next year is planned in **Plan0** only, and Urlaube read Plan1 only. **Built (`lib/urlaube.js`, SPEC §3j):** per holiday and year, Plan1 if it has any non-zero line for that holiday (any category), else Plan0 — for the Urlaube lines and the planned subventions. Card hint now says "Budget (Plan)". Also fixed: "Pro Jahr" showed "−0 €" for a year with nothing booked. +1 test (urlaube: 23). The overview's category "Budget" per year still reads Plan1 only.

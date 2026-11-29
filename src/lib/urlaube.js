@@ -171,8 +171,16 @@ export function urlaubeOverview({ categoryId, incomeIds = new Set(), tags = [], 
     }
   }
   const planRows = budgets.filter((b) => b.planVersion === 'plan1' && b.categoryId === categoryId)
-  for (const b of planRows) {
+  // Which plan to read (Nov 2026, Markus): Plan1 — but a year whose Plan1 has no figure yet for a
+  // holiday (typically next year, planned in Planung's Plan0 first) uses that year's Plan0 for it.
+  const planLine = (b) => b.breakdownTagId && isGrouping(b.breakdownTagId) && b.month >= 1 && b.month <= 12 && (b.plannedAmountCents ?? 0) !== 0
+  const withPlan1 = new Set()
+  for (const b of budgets) if (b.planVersion === 'plan1' && b.categoryId && planLine(b)) withPlan1.add(`${place(b.breakdownTagId).root.id}|${b.year}`)
+  const usedVersion = (b) => (withPlan1.has(`${place(b.breakdownTagId).root.id}|${b.year}`) ? 'plan1' : 'plan0')
+  const holidayPlanRows = budgets.filter((b) => b.categoryId === categoryId && (b.planVersion === 'plan1' || b.planVersion === 'plan0'))
+  for (const b of holidayPlanRows) {
     if (!b.breakdownTagId || !isGrouping(b.breakdownTagId) || !(b.month >= 1 && b.month <= 12)) continue
+    if (b.planVersion !== usedVersion(b)) continue
     const { root, child } = place(b.breakdownTagId)
     if (!isHolidayRoot(root)) continue
     const c = cellFor(root, child, b.year)
@@ -194,8 +202,9 @@ export function urlaubeOverview({ categoryId, incomeIds = new Set(), tags = [], 
   // amount). It belongs to the holiday and lowers its Budget and what is still
   // to be booked.
   for (const b of budgets) {
-    if (b.planVersion !== 'plan1' || !b.categoryId || b.categoryId === categoryId || !b.breakdownTagId || !isGrouping(b.breakdownTagId)) continue
+    if (!(b.planVersion === 'plan1' || b.planVersion === 'plan0') || !b.categoryId || b.categoryId === categoryId || !b.breakdownTagId || !isGrouping(b.breakdownTagId)) continue
     if (!(b.month >= 1 && b.month <= 12)) continue
+    if (b.planVersion !== usedVersion(b)) continue
     if (!(incomeIds.has(b.categoryId) || (b.plannedAmountCents ?? 0) > 0)) continue
     const { root, child } = place(b.breakdownTagId)
     if (!active.has(root.id)) continue
@@ -317,8 +326,8 @@ export function urlaubeOverview({ categoryId, incomeIds = new Set(), tags = [], 
     .map((year) => {
       const trips = holidays.filter((h) => h.tripYear === year)
       const tripCost = sum(trips.map((h) => h.total))
-      const booked = -(bookedByYear.get(year) ?? 0)
-      return { year, trips: trips.length, tripCost, booked, untagged: -(untaggedByYear.get(year) ?? 0), difference: tripCost - booked, budget: -budgetOf(year) }
+      const booked = -(bookedByYear.get(year) ?? 0) || 0 // no "−0 €"
+      return { year, trips: trips.length, tripCost, booked, untagged: -(untaggedByYear.get(year) ?? 0) || 0, difference: tripCost - booked, budget: -budgetOf(year) }
     })
     .filter((y) => y.trips > 0 || y.booked !== 0 || y.budget !== 0)
     .sort((a, b) => b.year - a.year)
