@@ -1172,7 +1172,17 @@ function ReportCards({ report, savePuffer, ...c }) {
         <div className="mb-1 font-semibold">Jahresanfang</div>
         {[ref, plan].map((s) => (
           <div key={s.year} className="flex flex-col gap-0.5 border-t border-[var(--color-border)] py-1 first-of-type:border-t-0">
-            <Line label={`Alle Barkonten ohne Investment Cash ${s.year}${s.provisional ? ' (vorläufig)' : ''}`} value={euro(s.jahresanfangRaw)} color="var(--color-computed)" />
+            {/* phone: a shorter label that fits one line (Dec 2026, Markus) */}
+            <Line
+              label={
+                <>
+                  <span className="md:hidden">Barkonten o. Inv.-Cash {s.year}{s.provisional ? ' (vorl.)' : ''}</span>
+                  <span className="max-md:hidden">Alle Barkonten ohne Investment Cash {s.year}{s.provisional ? ' (vorläufig)' : ''}</span>
+                </>
+              }
+              value={euro(s.jahresanfangRaw)}
+              color="var(--color-computed)"
+            />
             <Line label="Puffer" value={<PufferCell cents={s.puffer} onSave={(v) => savePuffer(s.year, v)} label={`Puffer ${s.year}`} />} />
             <Line label="Jahresanfang" value={euro(s.startCash)} color="var(--color-computed)" />
           </div>

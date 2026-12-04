@@ -2745,3 +2745,7 @@ Markus asked where money taken out of the Rücklagen shows in the Budget bar (an
 ## Session 39, continued — 2026-12-04 — Planung on the phone: review and fixes
 
 Markus: on the phone the long red "Jahresanfang … schon abgezogen" note made the Budget bar disappear; review the whole screen. Harness at 412 px with a negative 2026 Jahresanfang (test data), screenshots top to bottom. **Found and fixed (`Planung.jsx`):** (1) chart — the note and the amount shared the bar's row, so the bar (a %-width flex item) shrank to nothing: each bar now sits in its own flexible track, the amounts in a fixed right column, the red note on its own line below (also on the tablet); (2) "Planungsjahr … · Spalte zeigt:" wrapped mid-phrase — kept together, the Plan0/Plan1/Prog switch wraps as a whole; (3) the "Investiert aus Investment Cash …" header broke its "0 €" over two lines — amounts in card headers no longer wrap; (4) every card showed two empty comment boxes — an empty comment on the phone cards is now a slim dashed "+ Kommentar" line (full box once it has text or is being edited). Checked: no element wider than the screen; tablet chart unchanged apart from the note's line. 308 tests, lint, build pass.
+
+## Session 39, continued — 2026-12-04 — Planung phone: shorter Jahresanfang label
+
+Markus: "Alle Barkonten ohne Investment Cash 2026" wrapped on the phone. Phone label now "Barkonten o. Inv.-Cash 2026" (tablet unchanged).
