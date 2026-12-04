@@ -572,48 +572,54 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
 // for four bars. Rücklagen that net *out* of savings (a positive figure)
 // can't be drawn as a stacked segment and simply don't add width.
 function BudgetChart({ years }) {
-  const bars = years.map((y) => ({
-    year: y.year,
-    budget: Math.max(0, y.budget),
-    // the starting cash in the Budget (Jahresanfang after the Puffer; Nov 2026, Markus: its own colour)
-    start: y.startCash,
-    ausgaben: Math.max(0, -y.ausgaben),
-    ruecklagen: Math.max(0, -y.einbezahlt),
-  }))
+  const bars = years.map((y) => {
+    const budget = Math.max(0, y.budget)
+    // The Budget bar in three parts, in the order of the bar below (Dec 2026, Markus): green = Einnahmen −
+    // Fixkosten, purple = taken out of the Rücklagen (same purple as "paid in" below), blue = the
+    // Jahresanfang after the Puffer. A negative Jahresanfang is already taken off and named in red.
+    const start = y.startCash
+    const entnommen = Math.max(0, y.entnahmen ?? 0)
+    const own = Math.max(0, budget - entnommen - Math.max(0, start))
+    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start)], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: Math.max(0, -y.einbezahlt) }
+  })
   const max = Math.max(1, ...bars.flatMap((b) => [b.budget, b.ausgaben + b.ruecklagen]))
   const pct = (v) => `${(v / max) * 100}%`
+  const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)']
   return (
     <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm">
       <h3 className="mb-3 font-semibold">Budget vs. Ausgaben + Rücklagen</h3>
       <div className="flex flex-col gap-4">
-        {bars.map((b) => (
-          <div key={b.year} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1">
-            <span className="row-span-2 font-semibold">{b.year}</span>
-            <div className="flex items-center gap-2">
-              {/* Budget = the year's own money (green) + the Jahresanfang (blue); a negative Jahresanfang is
-                  already taken off the green bar and named in red next to it. */}
-              <div className="flex h-4" style={{ width: pct(b.budget) }}>
-                <div className={`h-full bg-[var(--color-income)] ${b.start > 0 ? 'rounded-l-sm' : 'rounded-sm'}`} style={{ width: `${(Math.max(0, b.budget - Math.max(0, b.start)) / (b.budget || 1)) * 100}%` }} />
-                {b.start > 0 && <div className="h-full rounded-r-sm bg-[var(--color-computed)]" style={{ width: `${(Math.min(b.start, b.budget) / (b.budget || 1)) * 100}%` }} />}
+        {bars.map((b) => {
+          const segSum = b.segments.reduce((a, v) => a + v, 0) || 1
+          const shown = b.segments.map((v, k) => ({ v, color: COLORS[k] })).filter((x) => x.v > 0)
+          return (
+            <div key={b.year} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1">
+              <span className="row-span-2 font-semibold">{b.year}</span>
+              <div className="flex items-center gap-2">
+                <div className="flex h-4 overflow-hidden rounded-sm" style={{ width: pct(b.budget) }}>
+                  {shown.map((x) => (
+                    <div key={x.color} className="h-full" style={{ width: `${(x.v / segSum) * 100}%`, backgroundColor: x.color }} />
+                  ))}
+                </div>
+                <span className="tabular-figure whitespace-nowrap">{euro(b.budget)}</span>
+                {b.start < 0 && <span className="whitespace-nowrap text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
               </div>
-              <span className="tabular-figure whitespace-nowrap">{euro(b.budget)}</span>
-              {b.start < 0 && <span className="whitespace-nowrap text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-4" style={{ width: pct(b.ausgaben + b.ruecklagen) }}>
-                <div className="h-full rounded-l-sm bg-[var(--color-expense)]" style={{ width: `${(b.ausgaben / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
-                <div className="h-full rounded-r-sm bg-[var(--color-savings)]" style={{ width: `${(b.ruecklagen / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
+              <div className="flex items-center gap-2">
+                <div className="flex h-4" style={{ width: pct(b.ausgaben + b.ruecklagen) }}>
+                  <div className="h-full rounded-l-sm bg-[var(--color-expense)]" style={{ width: `${(b.ausgaben / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
+                  <div className="h-full rounded-r-sm bg-[var(--color-savings)]" style={{ width: `${(b.ruecklagen / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
+                </div>
+                <span className="tabular-figure whitespace-nowrap">{euro(b.ausgaben + b.ruecklagen)}</span>
               </div>
-              <span className="tabular-figure whitespace-nowrap">{euro(b.ausgaben + b.ruecklagen)}</span>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
-      <div className="mt-3 flex gap-4 text-xs text-[var(--color-text-muted)]">
-        <Legend color="var(--color-income)" label="Budget ohne Jahresanfang" />
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
+        <Legend color="var(--color-income)" label="Einnahmen − Fixkosten" />
+        <Legend color="var(--color-savings)" label="Rücklagen (oben entnommen, unten einbezahlt)" />
         <Legend color="var(--color-computed)" label="Jahresanfang" />
         <Legend color="var(--color-expense)" label="Ausgaben" />
-        <Legend color="var(--color-savings)" label="Rücklagen" />
       </div>
     </section>
   )

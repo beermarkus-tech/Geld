@@ -2737,3 +2737,7 @@ Markus: in Planung's "Budget vs. Ausgaben + Rücklagen", show the Jahresanfang i
 ## Session 38, continued — 2026-11-29 — Urlaube: next year's Plan0 counts
 
 Markus: "Noch zu buchen" missed next year's amounts. Harness showed the sums already run over all years; cause confirmed by Markus: next year is planned in **Plan0** only, and Urlaube read Plan1 only. **Built (`lib/urlaube.js`, SPEC §3j):** per holiday and year, Plan1 if it has any non-zero line for that holiday (any category), else Plan0 — for the Urlaube lines and the planned subventions. Card hint now says "Budget (Plan)". Also fixed: "Pro Jahr" showed "−0 €" for a year with nothing booked. +1 test (urlaube: 23). The overview's category "Budget" per year still reads Plan1 only.
+
+## Session 39 — 2026-12-04 — Planung chart: "aus Rücklagen entnommen" in purple
+
+Markus asked where money taken out of the Rücklagen shows in the Budget bar (answer: hidden inside the green, together with Einnahmen − Fixkosten) and asked for its own colour. **Built (`BudgetChart` in `Planung.jsx`, SPEC §3c):** Budget bar = green (Einnahmen − Fixkosten = Budget − entnommen − Jahresanfang) · purple (`entnahmen`, same `--color-savings` as the paid-in part below) · blue (Jahresanfang after Puffer); legend renamed ("Einnahmen − Fixkosten", "Rücklagen (oben entnommen, unten einbezahlt)"). Negative Jahresanfang note unchanged. Harness: 2026 with a planned 3.000 € withdrawal shows green/purple/blue. 308 tests, lint, build pass.
