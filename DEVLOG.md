@@ -2781,3 +2781,7 @@ Markus ran the Rente conversion on the live data: "✓". Removed the one-time pa
 ## Session 39, continued — 2026-12-04 — Category Sonstiges › Rente retired
 
 Markus: the red Ausgaben row "Rente" in Verlauf can go. `RETIRED_SUBCATS = ['Erstattungen', 'Rente']` in `lib/categoryOrder.js`; 'Rente' removed from `SUBCAT_ORDER` (no row in Verlauf/Planung/Dashboard charts, not in the forecast targets); `CategoryEditor` hides retired sub-categories from Konten's picker. Safe because the conversion moved every Rente booking (14) and plan line (39) — none left in the category. Also answered: keeping Rücklagen Steuern for now breaks nothing; when the standing order switches, set the pot's coming-month plans to 0. 309 tests, lint, build pass.
+
+## Session 39, continued — 2026-12-04 — Planung band: einbezahlt split into Rücklagen and Rente
+
+Markus: split the row "in Rücklagen einbezahlt" into Rücklagen and Rente. Table and phone card: "− in Rücklagen einbezahlt" (einbezahlt − renteEinbezahlt) and "− in Rente einbezahlt" (pink), with `bandSplits.einbezahltOhneRente` / `bandSplits.rente` for Regulär/Einmal. Harness with Markus's data converted (old conversion code from git, sandbox only): 2025 −31.978 € / −1.520 €, 2026 Plan0 −8.900 € / −6.000 €. 309 tests, lint, build pass.

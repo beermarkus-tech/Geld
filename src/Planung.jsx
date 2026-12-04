@@ -424,6 +424,9 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
       budget: bandBudget,
       ausgaben: addSplits(ausgabenTotal.split),
       einbezahlt: addSplits(einbezahltTotal.split),
+      // split for the two band rows (Dec 2026, Markus): the pots without Rente, and Rente
+      einbezahltOhneRente: addSplits(...directions.filter((d) => d.inRow.targetId !== 'rente').map((d) => d.inRow.split)),
+      rente: addSplits(...directions.filter((d) => d.inRow.targetId === 'rente').map((d) => d.inRow.split)),
       ergebnis: addSplits(bandBudget, ausgabenTotal.split, einbezahltTotal.split),
     }
 
@@ -1070,7 +1073,9 @@ function ReportTable({ report, savePuffer, ...c }) {
             − Ausgaben − in Rücklagen = Jahresergebnis (was "Ausgaben vs. Budget"). */}
         <BandRow label="= Budget" refValue={ref.budget} planValue={plan.budget} color="var(--color-computed)" bold tint={BUDGET_BAND_TINT} showComments={showComments} split={report.bandSplits.budget} />
         <BandRow label="− Ausgaben" refValue={ref.ausgaben} planValue={plan.ausgaben} color="var(--color-expense)" tint={BUDGET_BAND_TINT} showComments={showComments} split={report.bandSplits.ausgaben} />
-        <BandRow label="− in Rücklagen einbezahlt" refValue={ref.einbezahlt} planValue={plan.einbezahlt} color="var(--color-savings)" tint={BUDGET_BAND_TINT} showComments={showComments} split={report.bandSplits.einbezahlt} />
+        {/* "in Rücklagen einbezahlt" in two rows (Dec 2026, Markus): the pots, and Rente */}
+        <BandRow label="− in Rücklagen einbezahlt" refValue={ref.einbezahlt - ref.renteEinbezahlt} planValue={plan.einbezahlt - plan.renteEinbezahlt} color="var(--color-savings)" tint={BUDGET_BAND_TINT} showComments={showComments} split={report.bandSplits.einbezahltOhneRente} />
+        <BandRow label="− in Rente einbezahlt" refValue={ref.renteEinbezahlt} planValue={plan.renteEinbezahlt} color={RENTE_COLOR} tint={BUDGET_BAND_TINT} showComments={showComments} split={report.bandSplits.rente} />
         <BandRow
           label="= Jahresergebnis"
           refValue={{ node: euro(ref.ausgabenVsBudget), color: deltaColor(ref.ausgabenVsBudget) }}
@@ -1216,7 +1221,8 @@ function ReportCards({ report, savePuffer, ...c }) {
         <Line label="+ aus Rücklagen entnommen" value={euro(plan.entnahmen)} color="var(--color-savings)" />
         <Line label={`= Budget ${planYear}`} value={euro(plan.budget)} color="var(--color-computed)" />
         <Line label="− Ausgaben" value={euro(plan.ausgaben)} color="var(--color-expense)" />
-        <Line label="− in Rücklagen einbezahlt" value={euro(plan.einbezahlt)} color="var(--color-savings)" />
+        <Line label="− in Rücklagen einbezahlt" value={euro(plan.einbezahlt - plan.renteEinbezahlt)} color="var(--color-savings)" />
+        <Line label="− in Rente einbezahlt" value={euro(plan.renteEinbezahlt)} color={RENTE_COLOR} />
         <Line label="= Jahresergebnis" value={euro(plan.ausgabenVsBudget)} color={deltaColor(plan.ausgabenVsBudget)} />
       </div>
 
