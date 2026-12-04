@@ -100,7 +100,8 @@ export function forecastSeries({ accounts, categories, tags, budgets, transactio
     // the same plan the Prog line uses for this pot, so line and bars stay consistent
     progBaseMonths('allocationTagId', t.id, year, budgets).forEach((v, i) => {
       plannedInto[group][i] -= v
-      if (group === 'Geldanlage') plannedInto.InvestmentCash[i] += v
+      // an Anlage pot is invested out of Investment Cash; the Rente pot comes straight from the bank
+      if (group === 'Geldanlage' && isAnlagePot(t, accounts)) plannedInto.InvestmentCash[i] += v
     })
   }
   progBaseMonths('allocationTagId', INVESTMENT_CASH_ID, year, budgets).forEach((v, i) => (plannedInto.InvestmentCash[i] -= v))

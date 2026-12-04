@@ -36,15 +36,20 @@ export function cashAccountIds(accounts, cashGroups = ['Barkonten', 'Bargeld']) 
 
 export const investmentCashAccountIds = (accounts) => tracked(accounts).filter(isInvestmentCashAccount).map((a) => a.id)
 
+/** A retirement contract (Dec 2026, Markus: Abeille): wealth in Geldanlage, but planned as its own
+ *  Rücklagen row ("Rente") — not part of Investment Cash, not an Anlage pot of the Aufteilung. */
+export const isRetirementAccount = (account) => account?.group === 'retirement'
+
 /** A pot whose money sits in Geldanlage (its first reconciliation account): part of the "Aufteilung". */
 export function isAnlagePot(tag, accounts) {
   const first = (tag?.reconciliationTargetAccountIds ?? [])[0]
-  return Boolean(first && accounts.find((a) => a.id === first)?.reportingGroup === 'Geldanlage')
+  const account = first && accounts.find((a) => a.id === first)
+  return Boolean(account?.reportingGroup === 'Geldanlage' && !isRetirementAccount(account))
 }
 
 /** The virtual "Investment Cash" planning target (see the top of this file). */
 export function investmentCashTarget(accounts) {
-  const invest = [...investmentCashAccountIds(accounts), ...tracked(accounts).filter((a) => a.reportingGroup === 'Geldanlage').map((a) => a.id)]
+  const invest = [...investmentCashAccountIds(accounts), ...tracked(accounts).filter((a) => a.reportingGroup === 'Geldanlage' && !isRetirementAccount(a)).map((a) => a.id)]
   return {
     id: INVESTMENT_CASH_ID,
     name: INVESTMENT_CASH_NAME,
