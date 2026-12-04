@@ -383,6 +383,10 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
         provisional: provisional(y),
         ic: { start: icStart(y), in: icIn, invested: icInvested, end: icStart(y) + icIn - icInvested },
         jahresanfangRaw: startCash(y),
+        // the Außenstände still open on 1 January — part of the start, shown as their own line and
+        // chart part (Dec 2026, Markus); the rest of the start are the Barkonten (+ Bargeld)
+        aussenstaende: claimStart(transactions, claimCats, y),
+        barkontenStart: startCash(y) - claimStart(transactions, claimCats, y),
         // what goes into the Rente pot (Dec 2026, Markus: its own part of the chart's lower bar; − = paid in)
         renteEinbezahlt: directions.find((d) => d.inRow.targetId === 'rente')?.inRow[col] ?? 0,
         puffer: puffer(y),
@@ -576,6 +580,7 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
 // for four bars. Rücklagen that net *out* of savings (a positive figure)
 // can't be drawn as a stacked segment and simply don't add width.
 const RENTE_COLOR = 'var(--series-5)'
+const CLAIMS_COLOR = 'color-mix(in srgb, var(--color-computed) 40%, var(--color-surface))'
 
 function BudgetChart({ years }) {
   const bars = years.map((y) => {
@@ -586,13 +591,15 @@ function BudgetChart({ years }) {
     const start = y.startCash
     const entnommen = Math.max(0, y.entnahmen ?? 0)
     const own = Math.max(0, budget - entnommen - Math.max(0, start))
+    // the start split into the Barkonten part (blue) and the open Außenstände (light blue)
+    const claims = Math.min(Math.max(0, y.aussenstaende ?? 0), Math.max(0, start))
     const ruecklagenAll = Math.max(0, -y.einbezahlt)
     const rente = Math.min(ruecklagenAll, Math.max(0, -(y.renteEinbezahlt ?? 0)))
-    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start)], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: ruecklagenAll - rente, rente }
+    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start) - claims, claims], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: ruecklagenAll - rente, rente }
   })
   const max = Math.max(1, ...bars.flatMap((b) => [b.budget, b.ausgaben + b.ruecklagen + b.rente]))
   const pct = (v) => `${(v / max) * 100}%`
-  const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)']
+  const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)', CLAIMS_COLOR]
   return (
     <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm">
       <h3 className="mb-3 font-semibold">Budget vs. Ausgaben + Rücklagen</h3>
@@ -640,7 +647,8 @@ function BudgetChart({ years }) {
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
         <Legend color="var(--color-income)" label="Einnahmen − Fixkosten" />
         <Legend color="var(--color-savings)" label="Rücklagen (oben entnommen, unten einbezahlt)" />
-        <Legend color="var(--color-computed)" label="Jahresanfang" />
+        <Legend color="var(--color-computed)" label="Jahresanfang Barkonten" />
+        <Legend color={CLAIMS_COLOR} label="offene Außenstände (1.1.)" />
         <Legend color="var(--color-expense)" label="Ausgaben" />
         <Legend color={RENTE_COLOR} label="Rente" />
       </div>
@@ -1043,18 +1051,19 @@ function ReportTable({ report, savePuffer, ...c }) {
         {/* "vorl." = the year before still has open months: its Prognose year end, not a real balance (Nov 2026) */}
         <BandRow
           label="Alle Barkonten (ohne Investment Cash)"
-          refValue={ref.provisional ? { node: <span title={`Prognose-Jahresende ${ref.year - 1} (noch offene Monate)`}>{euro(ref.jahresanfangRaw)} (vorl.)</span> } : ref.jahresanfangRaw}
-          planValue={plan.provisional ? { node: <span title={`Prognose-Jahresende ${plan.year - 1} (noch offene Monate)`}>{euro(plan.jahresanfangRaw)} (vorl.)</span> } : plan.jahresanfangRaw}
+          refValue={ref.provisional ? { node: <span title={`Prognose-Jahresende ${ref.year - 1} (noch offene Monate)`}>{euro(ref.barkontenStart)} (vorl.)</span> } : ref.barkontenStart}
+          planValue={plan.provisional ? { node: <span title={`Prognose-Jahresende ${plan.year - 1} (noch offene Monate)`}>{euro(plan.barkontenStart)} (vorl.)</span> } : plan.barkontenStart}
           color="var(--color-computed)"
           showComments={showComments}
         />
+        <BandRow label="+ offene Außenstände (1.1.)" refValue={ref.aussenstaende} planValue={plan.aussenstaende} color="var(--color-computed)" showComments={showComments} />
         <BandRow
           label="Puffer"
           refValue={{ node: <PufferCell cents={ref.puffer} onSave={(v) => savePuffer(refYear, v)} label={`Puffer ${refYear}`} navCol={0} /> }}
           planValue={{ node: <PufferCell cents={plan.puffer} onSave={(v) => savePuffer(planYear, v)} label={`Puffer ${planYear}`} navCol={1} /> }}
           showComments={showComments}
         />
-        <BandRow label="Jahresanfang (Barkonten − Puffer)" refValue={ref.startCash} planValue={plan.startCash} color="var(--color-computed)" bold showComments={showComments} />
+        <BandRow label="Jahresanfang (Barkonten + Außenstände − Puffer)" refValue={ref.startCash} planValue={plan.startCash} color="var(--color-computed)" bold showComments={showComments} />
         <Group t={report.einnahmenTotal} rows={report.einnahmen} section="einnahmen" c={c} />
         <Group t={report.fixkostenTotal} rows={report.fixkosten} section="fixkosten" c={c} />
 
@@ -1195,9 +1204,10 @@ function ReportCards({ report, savePuffer, ...c }) {
                   <span className="max-md:hidden">Alle Barkonten ohne Investment Cash {s.year}{s.provisional ? ' (vorläufig)' : ''}</span>
                 </>
               }
-              value={euro(s.jahresanfangRaw)}
+              value={euro(s.barkontenStart)}
               color="var(--color-computed)"
             />
+            <Line label="+ offene Außenstände (1.1.)" value={euro(s.aussenstaende)} color="var(--color-computed)" />
             <Line label="Puffer" value={<PufferCell cents={s.puffer} onSave={(v) => savePuffer(s.year, v)} label={`Puffer ${s.year}`} />} />
             <Line label="Jahresanfang" value={euro(s.startCash)} color="var(--color-computed)" />
           </div>

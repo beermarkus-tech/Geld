@@ -2767,3 +2767,7 @@ Discussion with Markus (Planung's bars should show wealth building vs. drawing o
 ## Session 39, continued — 2026-12-04 — Planung chart: Rente as its own part of the lower bar
 
 Markus: show Rente separately in the lower bar (orange, purple, Rente). `summary()` carries `renteEinbezahlt` (the Rente pot's paid-in direction for that column); `BudgetChart` splits the lower bar into Ausgaben · Rücklagen (without Rente) · Rente (`--series-5`, pink); legend "Rente". Harness with Markus's converted data: 2025 1.520 €, 2026 (Plan0) 6.000 € pink. Also answered: "Alle Barkonten ohne Investment Cash" = Barkonten + Bargeld (without the broker accounts) + the Außenstände still open at 1 January. 314 tests, lint, build pass.
+
+## Session 39, continued — 2026-12-04 — Planung: open Außenstände as their own line and chart part
+
+Markus: show the Außenstände in the Jahresanfang as their own line and as their own part of the Einnahmen bar. **Built:** `summary()` carries `aussenstaende` (`claimStart`, open on 1 January) and `barkontenStart` (start − Außenstände); Jahresanfang block (tablet table and phone card): "Alle Barkonten …" now without the Außenstände, new line "+ offene Außenstände (1.1.)", sum line relabelled; chart top bar: green · purple · blue (Barkonten part, after the Puffer) · light blue (Außenstände). Harness with Markus's data: 2025 9.823 + 2.529 − 8.000 = 4.352; 2026 10.182 + 1.202 − 8.000 = 3.384 (unchanged totals). 314 tests, lint, build pass.
