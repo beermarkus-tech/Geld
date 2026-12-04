@@ -2749,3 +2749,11 @@ Markus: on the phone the long red "Jahresanfang … schon abgezogen" note made t
 ## Session 39, continued — 2026-12-04 — Planung phone: shorter Jahresanfang label
 
 Markus: "Alle Barkonten ohne Investment Cash 2026" wrapped on the phone. Phone label now "Barkonten o. Inv.-Cash 2026" (tablet unchanged).
+
+## Session 39, continued — 2026-12-04 — Rücklagen cleanup: decided, not built
+
+Discussion with Markus (Planung's bars should show wealth building vs. drawing on savings). **Decided (SPEC §3c "Decided Dec 2026"):** Rente → account "Abeille Rente" (Geldanlage) + pot "Rente", own Rücklagen row; all Sonstiges › Rente bookings since 2025 become transfers BNP → Abeille Rente (BNP side untouched), plan lines move to the Rente row. Steuern: past stays as is; from 2027 parked on Livret A Tagesgeld (Markus changes his standing order). Retagging past Steuern as Tagesgeld rejected (checks would break — the app judges by account). Checked in code: "investment" is recognised by the destination account (Investment Cash row: money from Barkonten/Bargeld to broker or Geldanlage accounts), not by the Anlage tags; Rente is today a Fixkosten category.
+
+**Plan:** Step 0 Markus exports a backup and uploads it (processed in the sandbox by scripts, never committed — the repo is public). Step 1 account + pot + Rente row (Investment Cash row excludes Abeille). Step 2 one-time "Umstellung" with preview, fingerprint before/after, "Ausführen". Step 3 Steuern: nothing to convert; Markus switches the standing order; the 2027 plan of the Steuern pot to be moved/removed with him; BNP import rule for "RUECKSTEUERN" to be checked once the bank text changes. Step 4 checks on the copy and on the tablet. Step 5 ongoing: Rente payments as transfers (import rule), yearly Abeille value booking.
+
+**Waiting for:** Markus's backup upload.
