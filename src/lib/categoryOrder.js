@@ -20,7 +20,7 @@ export const SUBCAT_ORDER = [
   'Ausstattung Sophia', 'Allgemein', 'Haustiere', 'Versicherungen',
   'Medizin', 'Arztkosten', 'Krankenkasse',
   'Hobbys Julia', 'Hobbys Markus', 'Hobbys Sophia',
-  'Urlaube', 'Geschenke', 'Sonderausgaben', 'Steuerausgaben', 'Rente', 'Sonstige Ausgaben',
+  'Urlaube', 'Geschenke', 'Sonderausgaben', 'Steuerausgaben', 'Sonstige Ausgaben',
 ]
 
 // A category not in SUBCAT_ORDER is filtered out entirely, not shown at an
@@ -28,6 +28,11 @@ export const SUBCAT_ORDER = [
 // case today, but this also means a genuinely new category silently has
 // no home here until someone adds it to the list above, rather than
 // popping up in a random spot.
+// Sub-categories no longer used (kept as documents for history, not offered for new bookings and
+// not shown as rows): Erstattungen (Sept 2026) and Rente (Dec 2026, Markus — Rente is now the
+// Rücklagen pot "Rente" on the Abeille account, see spec.md §3c).
+export const RETIRED_SUBCATS = ['Erstattungen', 'Rente']
+
 export function isKnownSubcat(name) {
   return SUBCAT_ORDER.includes(name)
 }

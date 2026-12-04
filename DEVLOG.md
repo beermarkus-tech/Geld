@@ -2777,3 +2777,7 @@ Markus: show the Außenstände in the Jahresanfang as their own line and as thei
 Markus ran the Rente conversion on the live data: "✓". Removed the one-time panel and its code (`RenteMigration.jsx`, `lib/renteMigration.js` + tests; in git history); the retirement-account rule keeps its own test in `investmentCash.test.js`. Markus: remove the light-blue Außenstände part from the chart again — done (Jahresanfang one blue part, legend "Jahresanfang"); the "+ offene Außenstände (1.1.)" line in the Jahresanfang block stays. 309 tests, lint, build pass.
 
 **Still open:** Steuern standing order switch (Markus) and the 2027 plan of the Steuern pot; yearly Abeille value booking.
+
+## Session 39, continued — 2026-12-04 — Category Sonstiges › Rente retired
+
+Markus: the red Ausgaben row "Rente" in Verlauf can go. `RETIRED_SUBCATS = ['Erstattungen', 'Rente']` in `lib/categoryOrder.js`; 'Rente' removed from `SUBCAT_ORDER` (no row in Verlauf/Planung/Dashboard charts, not in the forecast targets); `CategoryEditor` hides retired sub-categories from Konten's picker. Safe because the conversion moved every Rente booking (14) and plan line (39) — none left in the category. Also answered: keeping Rücklagen Steuern for now breaks nothing; when the standing order switches, set the pot's coming-month plans to 0. 309 tests, lint, build pass.

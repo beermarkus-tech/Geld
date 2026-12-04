@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 
 import Listbox from './Listbox'
+import { RETIRED_SUBCATS } from './lib/categoryOrder'
 
 // The Unterkategorie cell editor — one combined popup with the cascading
 // Kategorie→Unterkategorie pair (spec.md §3a), rather than two independently
@@ -62,7 +63,7 @@ const CategoryEditor = forwardRef(function CategoryEditor(props, ref) {
     // document itself isn't reachable from this session to actually
     // delete, so it's filtered out of every picker instead.
     () => {
-      const leaves = categories.filter((c) => c.parentCategoryId && c.name !== 'Erstattungen')
+      const leaves = categories.filter((c) => c.parentCategoryId && !RETIRED_SUBCATS.includes(c.name))
       if (groupId && !subOnly) return leaves.filter((c) => c.parentCategoryId === groupId).map((c) => ({ id: c.id, name: c.name }))
       const groupName = Object.fromEntries(categories.map((c) => [c.id, c.name]))
       return leaves
