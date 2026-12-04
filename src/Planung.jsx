@@ -383,6 +383,8 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
         provisional: provisional(y),
         ic: { start: icStart(y), in: icIn, invested: icInvested, end: icStart(y) + icIn - icInvested },
         jahresanfangRaw: startCash(y),
+        // what goes into the Rente pot (Dec 2026, Markus: its own part of the chart's lower bar; − = paid in)
+        renteEinbezahlt: directions.find((d) => d.inRow.targetId === 'rente')?.inRow[col] ?? 0,
         puffer: puffer(y),
         ausgaben: ausgabenTotal[col],
         ...planungSummary({
@@ -573,6 +575,8 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
 // bar, per year (§3c) — horizontal, plain divs, no chart library needed
 // for four bars. Rücklagen that net *out* of savings (a positive figure)
 // can't be drawn as a stacked segment and simply don't add width.
+const RENTE_COLOR = 'var(--series-5)'
+
 function BudgetChart({ years }) {
   const bars = years.map((y) => {
     const budget = Math.max(0, y.budget)
@@ -582,9 +586,11 @@ function BudgetChart({ years }) {
     const start = y.startCash
     const entnommen = Math.max(0, y.entnahmen ?? 0)
     const own = Math.max(0, budget - entnommen - Math.max(0, start))
-    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start)], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: Math.max(0, -y.einbezahlt) }
+    const ruecklagenAll = Math.max(0, -y.einbezahlt)
+    const rente = Math.min(ruecklagenAll, Math.max(0, -(y.renteEinbezahlt ?? 0)))
+    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start)], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: ruecklagenAll - rente, rente }
   })
-  const max = Math.max(1, ...bars.flatMap((b) => [b.budget, b.ausgaben + b.ruecklagen]))
+  const max = Math.max(1, ...bars.flatMap((b) => [b.budget, b.ausgaben + b.ruecklagen + b.rente]))
   const pct = (v) => `${(v / max) * 100}%`
   const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)']
   return (
@@ -612,12 +618,20 @@ function BudgetChart({ years }) {
               {b.start < 0 && <span className="col-start-2 text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
-                <div className="flex h-4" style={{ width: pct(b.ausgaben + b.ruecklagen) }}>
-                  <div className="h-full rounded-l-sm bg-[var(--color-expense)]" style={{ width: `${(b.ausgaben / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
-                  <div className="h-full rounded-r-sm bg-[var(--color-savings)]" style={{ width: `${(b.ruecklagen / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
+                {/* Ausgaben · Rücklagen · Rente (Dec 2026, Markus: the Rente pot as its own part) */}
+                <div className="flex h-4 overflow-hidden rounded-sm" style={{ width: pct(b.ausgaben + b.ruecklagen + b.rente) }}>
+                  {[
+                    [b.ausgaben, 'var(--color-expense)'],
+                    [b.ruecklagen, 'var(--color-savings)'],
+                    [b.rente, RENTE_COLOR],
+                  ]
+                    .filter(([v]) => v > 0)
+                    .map(([v, color]) => (
+                      <div key={color} className="h-full" style={{ width: `${(v / (b.ausgaben + b.ruecklagen + b.rente || 1)) * 100}%`, backgroundColor: color }} />
+                    ))}
                 </div>
                 </div>
-                <span className="tabular-figure w-24 shrink-0 whitespace-nowrap text-right">{euro(b.ausgaben + b.ruecklagen)}</span>
+                <span className="tabular-figure w-24 shrink-0 whitespace-nowrap text-right">{euro(b.ausgaben + b.ruecklagen + b.rente)}</span>
               </div>
             </div>
           )
@@ -628,6 +642,7 @@ function BudgetChart({ years }) {
         <Legend color="var(--color-savings)" label="Rücklagen (oben entnommen, unten einbezahlt)" />
         <Legend color="var(--color-computed)" label="Jahresanfang" />
         <Legend color="var(--color-expense)" label="Ausgaben" />
+        <Legend color={RENTE_COLOR} label="Rente" />
       </div>
     </section>
   )
