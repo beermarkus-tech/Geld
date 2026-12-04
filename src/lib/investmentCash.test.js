@@ -70,3 +70,16 @@ describe('Investment Cash', () => {
     expect(sum(yb.endParts)).toBe(yb.versions.prog.ende)
   })
 })
+
+describe('retirement account (Rente, Dec 2026)', () => {
+  it('is neither an Anlage pot nor part of Investment Cash', async () => {
+    const { isAnlagePot, investmentCashTarget } = await import('./investmentCash')
+    const accts = [
+      { id: 'esop', reportingGroup: 'Geldanlage', group: 'investment-tracking' },
+      { id: 'abeille-rente', reportingGroup: 'Geldanlage', group: 'retirement' },
+    ]
+    expect(isAnlagePot({ reconciliationTargetAccountIds: ['abeille-rente'] }, accts)).toBe(false)
+    expect(isAnlagePot({ reconciliationTargetAccountIds: ['esop'] }, accts)).toBe(true)
+    expect(investmentCashTarget(accts).investAccountIds).toEqual(['esop'])
+  })
+})

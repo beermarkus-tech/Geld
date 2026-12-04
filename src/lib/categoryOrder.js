@@ -42,7 +42,7 @@ export const ALLOCATION_TAG_ORDER = [
   'anlage-familie',
   'anlage-sophia',
   'ruecklagen-steuern',
-  'rente', // Dec 2026: the Abeille retirement contract (lib/renteMigration.js)
+  'rente', // Dec 2026: the Abeille retirement contract (account group 'retirement')
 ]
 
 // Allocation tags that are only a *label* on transactions and are never

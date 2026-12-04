@@ -580,7 +580,6 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
 // for four bars. Rücklagen that net *out* of savings (a positive figure)
 // can't be drawn as a stacked segment and simply don't add width.
 const RENTE_COLOR = 'var(--series-5)'
-const CLAIMS_COLOR = 'color-mix(in srgb, var(--color-computed) 40%, var(--color-surface))'
 
 function BudgetChart({ years }) {
   const bars = years.map((y) => {
@@ -591,15 +590,13 @@ function BudgetChart({ years }) {
     const start = y.startCash
     const entnommen = Math.max(0, y.entnahmen ?? 0)
     const own = Math.max(0, budget - entnommen - Math.max(0, start))
-    // the start split into the Barkonten part (blue) and the open Außenstände (light blue)
-    const claims = Math.min(Math.max(0, y.aussenstaende ?? 0), Math.max(0, start))
     const ruecklagenAll = Math.max(0, -y.einbezahlt)
     const rente = Math.min(ruecklagenAll, Math.max(0, -(y.renteEinbezahlt ?? 0)))
-    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start) - claims, claims], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: ruecklagenAll - rente, rente }
+    return { year: y.year, budget, start, segments: [own, entnommen, Math.max(0, start)], ausgaben: Math.max(0, -y.ausgaben), ruecklagen: ruecklagenAll - rente, rente }
   })
   const max = Math.max(1, ...bars.flatMap((b) => [b.budget, b.ausgaben + b.ruecklagen + b.rente]))
   const pct = (v) => `${(v / max) * 100}%`
-  const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)', CLAIMS_COLOR]
+  const COLORS = ['var(--color-income)', 'var(--color-savings)', 'var(--color-computed)']
   return (
     <section className="mb-5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm">
       <h3 className="mb-3 font-semibold">Budget vs. Ausgaben + Rücklagen</h3>
@@ -647,8 +644,7 @@ function BudgetChart({ years }) {
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
         <Legend color="var(--color-income)" label="Einnahmen − Fixkosten" />
         <Legend color="var(--color-savings)" label="Rücklagen (oben entnommen, unten einbezahlt)" />
-        <Legend color="var(--color-computed)" label="Jahresanfang Barkonten" />
-        <Legend color={CLAIMS_COLOR} label="offene Außenstände (1.1.)" />
+        <Legend color="var(--color-computed)" label="Jahresanfang" />
         <Legend color="var(--color-expense)" label="Ausgaben" />
         <Legend color={RENTE_COLOR} label="Rente" />
       </div>

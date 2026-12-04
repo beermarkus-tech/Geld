@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import BackupScreen from './BackupScreen'
-import RenteMigration from './RenteMigration'
 import ImportScreen from './ImportScreen'
 import ImportRules from './ImportRules'
 import ImportStaging from './ImportStaging'
@@ -57,15 +56,7 @@ export default function ImportExportScreen({ userEmail, usingCachedSession, acti
           <ImportScreen />
         </div>
       )}
-      {tab === 'backup' && (
-        <div className="flex flex-col gap-4">
-          <BackupScreen />
-          {/* one-time conversion (Dec 2026) — can go once it has run */}
-          <div className="px-4 pb-4">
-            <RenteMigration />
-          </div>
-        </div>
-      )}
+      {tab === 'backup' && <BackupScreen />}
     </div>
   )
 }
