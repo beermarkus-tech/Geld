@@ -2785,3 +2785,7 @@ Markus: the red Ausgaben row "Rente" in Verlauf can go. `RETIRED_SUBCATS = ['Ers
 ## Session 39, continued — 2026-12-04 — Planung band: einbezahlt split into Rücklagen and Rente
 
 Markus: split the row "in Rücklagen einbezahlt" into Rücklagen and Rente. Table and phone card: "− in Rücklagen einbezahlt" (einbezahlt − renteEinbezahlt) and "− in Rente einbezahlt" (pink), with `bandSplits.einbezahltOhneRente` / `bandSplits.rente` for Regulär/Einmal. Harness with Markus's data converted (old conversion code from git, sandbox only): 2025 −31.978 € / −1.520 €, 2026 Plan0 −8.900 € / −6.000 €. 309 tests, lint, build pass.
+
+## Session 39, continued — 2026-12-04 — Planung Jahresanfang: Chèques Vacances & eCESU as their own line
+
+Markus: does "Alle Barkonten" include Chèques Vacances? (yes — it is Barkonten + Bargeld). Then: own line. `summary()` carries `gutscheine` (Jahresanfang of `cheqvac` + `ecesu`), `barkontenStart` now without them; new line "+ Chèques Vacances & eCESU" in table and phone card; sum line "Jahresanfang (Summe − Puffer)". Harness with Markus's data: 2025 8.623 + 1.200 + 2.529 − 8.000 = 4.352; 2026 8.302 + 1.880 + 1.202 − 8.000 = 3.384 (totals unchanged). 309 tests, lint, build pass.

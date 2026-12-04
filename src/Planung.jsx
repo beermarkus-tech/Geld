@@ -367,6 +367,8 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
         ? forecastSeries({ accounts, categories, tags, budgets, transactions, year: y, closedMonths: closedByYear[y] ?? [], closedByYear }).start.cash
         : startCashAccounts.reduce((a, acc) => a + jahresanfang(acc.id, y, transactions), 0) + claimStart(transactions, claimCats, y)
     const puffer = (y) => settingsByYear[y]?.minCashBufferCents ?? 0
+    const VOUCHER_ACCOUNT_IDS = ['cheqvac', 'ecesu']
+    const voucherStart = (y) => startCashAccounts.filter((a) => VOUCHER_ACCOUNT_IDS.includes(a.id)).reduce((sum, a) => sum + jahresanfang(a.id, y, transactions), 0)
 
     const icRow = ruecklagen.at(-1)
     // The Rücklagen rows' money in both directions (lib/budget.js rowFlows, split above): taken out →
@@ -386,7 +388,9 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
         // the Außenstände still open on 1 January — part of the start, shown as their own line and
         // chart part (Dec 2026, Markus); the rest of the start are the Barkonten (+ Bargeld)
         aussenstaende: claimStart(transactions, claimCats, y),
-        barkontenStart: startCash(y) - claimStart(transactions, claimCats, y),
+        // Chèques Vacances and eCESU (vouchers, in Bargeld) as their own line too (Dec 2026, Markus)
+        gutscheine: voucherStart(y),
+        barkontenStart: startCash(y) - claimStart(transactions, claimCats, y) - voucherStart(y),
         // what goes into the Rente pot (Dec 2026, Markus: its own part of the chart's lower bar; − = paid in)
         renteEinbezahlt: directions.find((d) => d.inRow.targetId === 'rente')?.inRow[col] ?? 0,
         puffer: puffer(y),
@@ -1055,6 +1059,7 @@ function ReportTable({ report, savePuffer, ...c }) {
           color="var(--color-computed)"
           showComments={showComments}
         />
+        <BandRow label="+ Chèques Vacances & eCESU" refValue={ref.gutscheine} planValue={plan.gutscheine} color="var(--color-computed)" showComments={showComments} />
         <BandRow label="+ offene Außenstände (1.1.)" refValue={ref.aussenstaende} planValue={plan.aussenstaende} color="var(--color-computed)" showComments={showComments} />
         <BandRow
           label="Puffer"
@@ -1062,7 +1067,7 @@ function ReportTable({ report, savePuffer, ...c }) {
           planValue={{ node: <PufferCell cents={plan.puffer} onSave={(v) => savePuffer(planYear, v)} label={`Puffer ${planYear}`} navCol={1} /> }}
           showComments={showComments}
         />
-        <BandRow label="Jahresanfang (Barkonten + Außenstände − Puffer)" refValue={ref.startCash} planValue={plan.startCash} color="var(--color-computed)" bold showComments={showComments} />
+        <BandRow label="Jahresanfang (Summe − Puffer)" refValue={ref.startCash} planValue={plan.startCash} color="var(--color-computed)" bold showComments={showComments} />
         <Group t={report.einnahmenTotal} rows={report.einnahmen} section="einnahmen" c={c} />
         <Group t={report.fixkostenTotal} rows={report.fixkosten} section="fixkosten" c={c} />
 
@@ -1208,6 +1213,7 @@ function ReportCards({ report, savePuffer, ...c }) {
               value={euro(s.barkontenStart)}
               color="var(--color-computed)"
             />
+            <Line label="+ Chèques Vacances & eCESU" value={euro(s.gutscheine)} color="var(--color-computed)" />
             <Line label="+ offene Außenstände (1.1.)" value={euro(s.aussenstaende)} color="var(--color-computed)" />
             <Line label="Puffer" value={<PufferCell cents={s.puffer} onSave={(v) => savePuffer(s.year, v)} label={`Puffer ${s.year}`} />} />
             <Line label="Jahresanfang" value={euro(s.startCash)} color="var(--color-computed)" />
