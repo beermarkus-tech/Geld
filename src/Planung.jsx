@@ -530,8 +530,10 @@ export default function Planung({ year, active = true, onOpenInVerlauf }) {
             </span>
           )}
         </span>
-        <span className="flex items-center gap-2">
-          Planungsjahr <b className="text-[var(--color-text)]">{planYear}</b> · Spalte zeigt:
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="whitespace-nowrap">
+            Planungsjahr <b className="text-[var(--color-text)]">{planYear}</b> · Spalte zeigt:
+          </span>
           <span className="flex gap-0.5 rounded-lg bg-[var(--color-line-row-tint)] p-0.5" role="radiogroup" aria-label="Quelle der Planungsspalte">
             {LENSES.map((l) => (
               <button
@@ -594,22 +596,28 @@ function BudgetChart({ years }) {
           const shown = b.segments.map((v, k) => ({ v, color: COLORS[k] })).filter((x) => x.v > 0)
           return (
             <div key={b.year} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1">
-              <span className="row-span-2 font-semibold">{b.year}</span>
+              <span className={`${b.start < 0 ? 'row-span-3' : 'row-span-2'} font-semibold`}>{b.year}</span>
+              {/* Each bar sits in a track that takes the room left by its amount, so a long label or
+                  note can never squeeze the bar away (Dec 2026, phone); the red note gets its own line. */}
               <div className="flex items-center gap-2">
-                <div className="flex h-4 overflow-hidden rounded-sm" style={{ width: pct(b.budget) }}>
-                  {shown.map((x) => (
-                    <div key={x.color} className="h-full" style={{ width: `${(x.v / segSum) * 100}%`, backgroundColor: x.color }} />
-                  ))}
+                <div className="min-w-0 flex-1">
+                  <div className="flex h-4 overflow-hidden rounded-sm" style={{ width: pct(b.budget) }}>
+                    {shown.map((x) => (
+                      <div key={x.color} className="h-full" style={{ width: `${(x.v / segSum) * 100}%`, backgroundColor: x.color }} />
+                    ))}
+                  </div>
                 </div>
-                <span className="tabular-figure whitespace-nowrap">{euro(b.budget)}</span>
-                {b.start < 0 && <span className="whitespace-nowrap text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
+                <span className="tabular-figure w-24 shrink-0 whitespace-nowrap text-right">{euro(b.budget)}</span>
               </div>
+              {b.start < 0 && <span className="col-start-2 text-xs text-[var(--color-alert)]">Jahresanfang {euro(b.start)} — schon abgezogen</span>}
               <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
                 <div className="flex h-4" style={{ width: pct(b.ausgaben + b.ruecklagen) }}>
                   <div className="h-full rounded-l-sm bg-[var(--color-expense)]" style={{ width: `${(b.ausgaben / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
                   <div className="h-full rounded-r-sm bg-[var(--color-savings)]" style={{ width: `${(b.ruecklagen / (b.ausgaben + b.ruecklagen || 1)) * 100}%` }} />
                 </div>
-                <span className="tabular-figure whitespace-nowrap">{euro(b.ausgaben + b.ruecklagen)}</span>
+                </div>
+                <span className="tabular-figure w-24 shrink-0 whitespace-nowrap text-right">{euro(b.ausgaben + b.ruecklagen)}</span>
               </div>
             </div>
           )
@@ -765,6 +773,7 @@ function CommentBox({ y, target, c, cell = true, navCol }) {
       readOnly={!editing}
       {...(navCol === undefined ? {} : { 'data-nav-row': `${target.targetId}${target.dir === 'out' ? ':out' : ''}`, 'data-nav-col': navCol })}
       aria-label={`Kommentar ${y} ${target.label}`}
+      placeholder={cell ? undefined : '+ Kommentar'}
       title={editing ? undefined : 'Klicken zum Bearbeiten'}
       onClick={() => {
         if (editing) return
@@ -802,7 +811,12 @@ function CommentBox({ y, target, c, cell = true, navCol }) {
       className={
         'block w-full scroll-mt-14 resize-none overflow-hidden bg-transparent text-sm leading-5 whitespace-pre-wrap focus:outline-2 focus:-outline-offset-2 focus:outline-[var(--color-computed)] ' +
         (editing ? 'cursor-text bg-[var(--color-surface)] ' : 'cursor-default caret-transparent hover:bg-[var(--color-line-row-tint)] ') +
-        (cell ? 'px-3 py-1' : 'rounded border border-[var(--color-border)] px-2 py-1')
+        (cell
+          ? 'px-3 py-1'
+          : draft || editing
+            ? 'rounded border border-[var(--color-border)] px-2 py-1'
+            : // phone cards (Dec 2026): an empty comment is a slim dashed line, not a full box
+              'rounded border border-dashed border-[var(--color-border)] px-2 py-0 text-xs leading-5 placeholder:text-[var(--color-text-muted)]')
       }
     />
   )
@@ -1121,8 +1135,8 @@ function CardGroupHeader({ t, section }) {
       className="flex justify-between rounded-md px-3 py-1.5 text-sm font-semibold"
       style={{ backgroundColor: SECTION_TINT[section], color: SECTION_COLOR[section] }}
     >
-      <span>{t.label}</span>
-      <span className="tabular-figure">{euro(t.plan)}</span>
+      <span className="min-w-0">{t.label}</span>
+      <span className="tabular-figure shrink-0 whitespace-nowrap pl-3">{euro(t.plan)}</span>
     </div>
   )
 }
