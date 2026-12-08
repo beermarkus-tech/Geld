@@ -26,6 +26,7 @@ export const MORE_ITEMS = [
   { id: 'urlaube', label: 'Urlaube' },
   { id: 'monatsabschluss', label: 'Monatsabschluss' },
   { id: 'aussenstaende', label: 'Außenstände' },
+  { id: 'notizen', label: 'Notizen' },
   { id: 'importexport', label: 'Import/Export' },
   { id: 'settings', label: 'Settings' },
 ]
@@ -33,9 +34,12 @@ export const MORE_ITEMS = [
 // Planung swapped — Quickview now 4th/Ctrl+4, Planung 5th/Ctrl+5). Kept
 // separate from the PRIMARY/MORE split above, which is the *phone* layout
 // (bottom bar vs. "More" sheet) and was deliberately left as it was.
-const NAV_ORDER = ['dashboard', 'konten', 'verlauf', 'quickview', 'planung', 'urlaube', 'monatsabschluss', 'aussenstaende', 'importexport', 'settings']
+const NAV_ORDER = ['dashboard', 'konten', 'verlauf', 'quickview', 'planung', 'urlaube', 'monatsabschluss', 'aussenstaende', 'notizen', 'importexport', 'settings']
 const BY_ID = Object.fromEntries([...PRIMARY_ITEMS, ...MORE_ITEMS].map((i) => [i.id, i]))
 export const ALL_ITEMS = NAV_ORDER.map((id) => BY_ID[id])
+// Ctrl+1…0 keep their old targets: Notizen (Dec 2026) has no shortcut, so Import/Export stays Ctrl+9
+// and Settings Ctrl+0.
+const HOTKEY_ITEMS = ALL_ITEMS.filter((i) => i.id !== 'notizen')
 
 const SIDEBAR_COLLAPSED_KEY = 'geld-sidebar-collapsed'
 
@@ -61,6 +65,7 @@ const ICON_PATHS = {
   urlaube: 'M3 20h18M12 4c-4 0-7 3-7 6h14c0-3-3-6-7-6zM12 10v10',
   monatsabschluss: 'M4 12l5 5L20 6',
   aussenstaende: 'M18 6.5a7 7 0 1 0 0 11M4 10h10M4 14h10',
+  notizen: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3',
   importexport: 'M12 3v12M7 10l5 5 5-5M4 21h16',
   settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
@@ -231,9 +236,9 @@ export default function NavShell({
       // resets the zoom (Oct 2026, Markus).
       if (e.key === '0' && zoomLooksOff()) return
       const index = e.key === '0' ? 9 : Number(e.key) - 1
-      if (!(index >= 0 && index < ALL_ITEMS.length)) return
+      if (!(index >= 0 && index < HOTKEY_ITEMS.length)) return
       e.preventDefault()
-      onNavigate(ALL_ITEMS[index].id)
+      onNavigate(HOTKEY_ITEMS[index].id)
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)

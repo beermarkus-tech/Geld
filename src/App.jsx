@@ -13,6 +13,7 @@ import NavShell, { ALL_ITEMS } from './NavShell'
 import PlaceholderScreen from './PlaceholderScreen'
 import Monatsabschluss from './Monatsabschluss'
 import Aussenstaende from './Aussenstaende'
+import Notizen from './Notizen'
 import Urlaube from './Urlaube'
 import Planung from './Planung'
 import Quickview from './Quickview'
@@ -365,6 +366,9 @@ export default function App() {
           <Aussenstaende onOpenInKonten={openInKonten} active={view === 'aussenstaende'} />
         </div>
         {/* Mounted once, only hidden — like Quickview (Oct 2026). */}
+        <div className={view === 'notizen' ? SCREEN_WRAPPER : 'hidden'}>
+          <Notizen active={view === 'notizen'} />
+        </div>
         <div className={view === 'urlaube' ? SCREEN_WRAPPER : 'hidden'}>
           <Urlaube onOpenInKonten={openInKonten} onOpenInVerlauf={openInVerlauf} active={view === 'urlaube'} />
         </div>
@@ -384,7 +388,7 @@ export default function App() {
             resolved Sept 2026 (Markus): a real nav entry exists for each
             from the start anyway, landing on a plain placeholder rather than
             being left out until its own phase ships. */}
-        {!['dashboard', 'konten', 'verlauf', 'planung', 'quickview', 'urlaube', 'monatsabschluss', 'aussenstaende', 'importexport', 'settings'].includes(view) && (
+        {!['dashboard', 'konten', 'verlauf', 'planung', 'quickview', 'urlaube', 'monatsabschluss', 'aussenstaende', 'notizen', 'importexport', 'settings'].includes(view) && (
           <PlaceholderScreen title={ALL_ITEMS.find((i) => i.id === view)?.label ?? view} />
         )}
       </NavShell>

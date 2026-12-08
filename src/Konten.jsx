@@ -24,6 +24,7 @@ import { visibleSum } from './lib/visibleSum'
 import { tagBalance, tagFilterMatchIds, tagFilterTotal, tagJahresende } from './lib/tagBalance'
 import { qualifiedTagName, tagColorVar, tagParent } from './lib/tagStyle'
 import { useTagActions, useTags } from './TagsProvider'
+import NewBookingSheet from './NewBookingSheet'
 import TagEditor from './TagEditor'
 import { useNarrow } from './lib/useNarrow'
 import { pillLook } from './TagPill'
@@ -960,16 +961,13 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
     if (!w) window.open(url, '_blank', 'noopener')
   }
 
-  async function addRow() {
+  // What a new booking starts with: the selected row's date (else today / 1 January of the year) and
+  // whatever the active filters ask for, so it is not hidden at once (Nov 2026, Markus): tag filter ->
+  // that tag, Empfänger/Details/Unterkategorie/Tags text filters -> that value, account filter -> that account.
+  function newBookingDefaults() {
     const selected = gridRef.current?.api?.getSelectedRows()?.[0]
     const today = new Date().toISOString().slice(0, 10)
     const date = selected?.date ?? (year && today.startsWith(year) ? today : `${year}-01-01`)
-    const id = `tx-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
-    claimPendingFocus(id, 'date')
-    // Under a "Nur diese n Buchungen" filter the new row would be hidden at once – let it in.
-    setIdFilter((prev) => (prev ? new Set(prev).add(id) : prev))
-    // Under a filter the new row takes over what the filter asks for, so it is not hidden at once
-    // (Nov 2026, Markus): tag filter -> that tag, Empfänger/Details/Unterkategorie/Tags text filters -> that value.
     const pre = newRowPrefill(gridRef.current?.api?.getFilterModel?.() ?? {}, {
       categories,
       tagList: tags.map((t) => ({ id: t.id, name: qualifiedTagName(t, tagById) || t.id })),
@@ -977,11 +975,20 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
     })
     // Under an Außenstände sub-category filter the new row gets that sub-category.
     if (accountFilter?.startsWith('cat:') && !pre.categoryId) pre.categoryId = accountFilter.slice(4)
+    return { date, fromAccountId: filteredAccountId, ...pre }
+  }
+
+  async function addRow() {
+    const { date, fromAccountId, ...pre } = newBookingDefaults()
+    const id = `tx-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
+    claimPendingFocus(id, 'date')
+    // Under a "Nur diese n Buchungen" filter the new row would be hidden at once – let it in.
+    setIdFilter((prev) => (prev ? new Set(prev).add(id) : prev))
     const detail = pre.detail ?? ''
     await setDoc(doc(db, 'transactions', id), {
       id,
       date,
-      fromAccountId: filteredAccountId,
+      fromAccountId,
       toAccountId: null,
       amountCents: 0,
       rawDescription: '',
@@ -990,6 +997,29 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
       detail,
       createdAt: Date.now(),
     })
+  }
+
+  // Phone (Dec 2026, Markus): "+ Neue Buchung" opens a form (NewBookingSheet.jsx) instead of an empty
+  // grid row; `newBooking` holds its starting values while it is open.
+  const [newBooking, setNewBooking] = useState(null)
+  function saveNewBooking(f) {
+    const id = `tx-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
+    claimPendingFocus(id, 'date')
+    setIdFilter((prev) => (prev ? new Set(prev).add(id) : prev))
+    const hasLine = f.categoryId || f.tagIds.length > 0 || f.detail
+    persistTx({
+      id,
+      date: f.date,
+      fromAccountId: f.fromAccountId,
+      toAccountId: f.toAccountId,
+      amountCents: f.amountCents,
+      rawDescription: '',
+      displayLabel: f.displayLabel,
+      lines: hasLine ? [{ amountCents: f.amountCents, categoryId: f.categoryId, note: f.detail, tags: f.tagIds }] : [],
+      detail: f.detail,
+      createdAt: Date.now(),
+    })
+    setNewBooking(null)
   }
 
   // Hands the cursor back to the grid, landing on the Datum cell of
@@ -2659,9 +2689,9 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
     [accountById, categoryById, tagById, recentTagValues, accountFilter, accounts, categories, tags, confirmDeleteId, expandedIds, needsCtx, jumpViewActive, jumpView],
   )
 
-  // Phone (Nov 2026, Markus — Pixel 7, also for entering bookings): the same columns and
-  // editors, but Datum · Empfänger · Betrag first and narrow, the rest reachable by swiping
-  // sideways; the date shows as "12.10." (editing still takes any date).
+  // Phone (Nov 2026, Markus — Pixel 7): the same columns and editors in the same order as on the
+  // tablet (Dec 2026, Markus — the phone had its own order before), narrower widths, the rest
+  // reachable by swiping sideways; the date shows as "12.10." (editing still takes any date).
   const narrow = useNarrow()
   const shownColumnDefs = useMemo(() => {
     if (!narrow) return columnDefs
@@ -2677,11 +2707,8 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
       tags: { width: 170 },
       delete: { pinned: null },
     }
-    const ORDER = ['split', 'date', 'empfaenger', 'betrag', 'kategorie', 'unterkategorie', 'konto', 'details', 'tags', 'delete']
     const id = (c) => c.colId ?? 'konto'
-    return columnDefs
-      .map((c) => (PHONE[id(c)] ? { ...c, ...(id(c) === 'delete' ? {} : { flex: undefined, minWidth: undefined }), ...PHONE[id(c)] } : c))
-      .sort((a, b) => ORDER.indexOf(id(a)) - ORDER.indexOf(id(b)))
+    return columnDefs.map((c) => (PHONE[id(c)] ? { ...c, ...(id(c) === 'delete' ? {} : { flex: undefined, minWidth: undefined }), ...PHONE[id(c)] } : c))
   }, [narrow, columnDefs])
   const [panelOpen, setPanelOpen] = useState(false)
 
@@ -2935,7 +2962,7 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
 
         <button
           type="button"
-          onClick={addRow}
+          onClick={() => (narrow ? setNewBooking(newBookingDefaults()) : addRow())}
           title="Fügt eine leere Zeile direkt unter der markierten Zeile ein (mit deren Datum) (Ctrl+'+')"
           className="rounded-md bg-[var(--color-computed)] px-3 py-1 text-sm font-medium text-white"
         >
@@ -3505,6 +3532,18 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
             </div>
           </div>
         </div>
+      )}
+      {newBooking && (
+        <NewBookingSheet
+          accounts={accounts}
+          categories={categories}
+          tags={tags}
+          recentTagValues={recentTagValues}
+          onCreateTag={createTag}
+          initial={newBooking}
+          onSave={saveNewBooking}
+          onClose={() => setNewBooking(null)}
+        />
       )}
     </div>
   )

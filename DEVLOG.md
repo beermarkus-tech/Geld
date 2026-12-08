@@ -2789,3 +2789,12 @@ Markus: split the row "in Rücklagen einbezahlt" into Rücklagen and Rente. Tabl
 ## Session 39, continued — 2026-12-04 — Planung Jahresanfang: Chèques Vacances & eCESU as their own line
 
 Markus: does "Alle Barkonten" include Chèques Vacances? (yes — it is Barkonten + Bargeld). Then: own line. `summary()` carries `gutscheine` (Jahresanfang of `cheqvac` + `ecesu`), `barkontenStart` now without them; new line "+ Chèques Vacances & eCESU" in table and phone card; sum line "Jahresanfang (Summe − Puffer)". Harness with Markus's data: 2025 8.623 + 1.200 + 2.529 − 8.000 = 4.352; 2026 8.302 + 1.880 + 1.202 − 8.000 = 3.384 (totals unchanged). 309 tests, lint, build pass.
+
+## Session 40 — 2026-12-08 — Phone: new-booking form, tablet column order; Notizen screen
+
+**Question answered (look only, nothing changed):** Markus's amount on a new row wasn't taken this morning. Cause: the Betrag cell refuses an amount as long as the booking has **no Konto** (Konten.jsx, Betrag `valueSetter`: no Von and no Nach → rejected, because the sign comes from the account side). The category plays no part. Second way to lose an amount: the grid reads "1.234,56" (thousands dot plus comma) as no number and drops it; "1234,56" works. Both left as they are in the grid; the new phone form handles both (asks for a Konto, reads the thousands dot).
+
+**Built (SPEC §3a "Phone layout", §3l, CODEMAP):** (1) Phone "+ Neue Buchung" opens `NewBookingSheet.jsx` — a full-screen form with every field, Speichern on top, hints for a missing Konto/Betrag, sign shown under the amount, filter prefill as for a grid row; one booking without split. Tablet unchanged. (2) Phone grid columns in the tablet's order (the phone-only order removed). (3) New screen **Notizen** (between Außenstände and Import/Export): one auto-saving text field in `notes/main`, in the Sicherung; no Ctrl+number shortcut so the existing ones keep their targets. Harness (mocked Firestore, Pixel 7): form → BNP, "1.234,50", Lebensmittel, Brötchen, tag → saved as −1.234,50 € with one line (category, detail, tag); new row in the grid, Datum · Konto · Empfänger order; empty Speichern shows the hints; Notizen text saved. 311 tests, lint, build pass.
+
+**Open (awaiting Markus):** should tapping an existing booking on the phone also open this form for editing (today: grid only)? Should the grid's Betrag cell also accept "1.234,56"?
+

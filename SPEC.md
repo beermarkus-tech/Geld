@@ -502,7 +502,7 @@ Open question raised by Markus: the totality of existing budgeting apps tested s
 
 ## 3a. Konten (main ledger) — detailed spec
 
-**Phone layout (Nov 2026, Markus — Pixel 7; he also enters bookings there, though less often):** the account panel shrinks to one compact box (each reporting group with its total; tap → the full panel). The grid keeps every column and editor (double-tap edits, as double-click on the tablet), but Datum · Empfänger · Betrag come first and narrow (date shown as "12.10."), Kategorie, Unterkategorie, Konto, Details, Tags and the trashcan follow by swiping sideways (the trashcan is not pinned on the phone). The toolbar wraps. A dedicated phone entry form was considered and not built for now: the grid's popup editors already work on touch.
+**Phone layout (Nov 2026, Markus — Pixel 7; he also enters bookings there, though less often):** the account panel shrinks to one compact box (each reporting group with its total; tap → the full panel). The grid keeps every column and editor (double-tap edits, as double-click on the tablet), but the columns keep the tablet's order (Dec 2026, Markus — they had their own phone order before), narrower (date shown as "12.10."), the rest reached by swiping sideways (the trashcan is not pinned on the phone). The toolbar wraps. **New booking on the phone (Dec 2026, Markus):** "+ Neue Buchung" opens a full-screen form instead of an empty grid row — Datum, Von Konto, Nach Konto, Empfänger, Betrag, Kategorie, Unterkategorie, Details, Tags, with Abbrechen/Speichern on top. Speichern needs at least one Konto and a Betrag (it says what is missing); the sign follows the same rule as the grid (only Von = minus, only Nach = plus, both = transfer), shown under the amount. The form starts with what the active filters ask for, like a new grid row. It creates one booking without a split; splitting and editing existing bookings stay in the grid. The tablet is unchanged (grid row).
 
 **Ground truth principle:** Konten reflects 100% what has actually happened on real bank statements, plus corrective/internal transactions that never appear on a statement (e.g. Sparen Julia → Sparen Sophia). Future/planned bookings are never entered here — that belongs entirely to Verlauf/Planung.
 
@@ -1069,6 +1069,10 @@ Colors reuse the app's own green/amber/purple semantics (confirmed fine). Orient
 **Not built here:** any scheduling/automation (e.g. a recurring nightly export) — this is a manual, on-demand action for now; automating it is a possible future addition, not part of this spec.
 
 ---
+
+## 3l. Notizen (Dec 2026, Markus)
+
+A nav entry between Außenstände and Import/Export with one plain text field for free notes — nothing else (no formatting, no list of notes). The text is saved by itself shortly after typing stops and syncs between phone and tablet; a small "Gespeichert" shows the state. Stored as one document `notes/main` (`text`, `updatedAt`), included in the Sicherung. No Ctrl+number shortcut, so the existing ones (Import/Export Ctrl+9, Settings Ctrl+0) stay as they were.
 
 ## 4. Open questions log
 

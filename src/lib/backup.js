@@ -13,6 +13,7 @@ export const COLLECTIONS = [
   'categorizationRules',
   'importBatches',
   'stagedRows',
+  'notes',
 ]
 
 // Collections that are never empty in a working app – an empty one in a fresh backup is a warning sign.
