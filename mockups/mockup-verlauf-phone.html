@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Verlauf auf dem Handy — Plan0/Plan1 und Kategorie-Ansicht (Mockup)</title>
+<style>
+:root{--bg:#f7f8fa;--surface:#fff;--text:#14181f;--muted:#6b7484;--border:#e2e5eb;--blue:#2563eb;--ok:#15803d;--off:#c2410c;--unpl:#fef3c7;--tint-e:#fdf0f0;--tint-i:#eefaf2;--line:#f1f4f9}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#d9dde4;color:var(--text)}
+.page{display:flex;flex-wrap:wrap;gap:36px;justify-content:center;padding:28px 16px 40px}
+h2{width:100%;text-align:center;margin:0 0 4px;font-size:20px}.sub{width:100%;text-align:center;margin:0 0 8px;color:#39404c;font-size:14px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}.caption{max-width:360px;font-size:14px;line-height:1.4;color:#39404c;text-align:center}.caption b{color:var(--text)}
+.phone{width:360px;height:760px;border-radius:38px;background:#111;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600}
+.top{padding:4px 14px 8px;border-bottom:1px solid var(--border)}
+.seg{display:flex;gap:8px;margin-bottom:8px}
+.sw{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--surface)}
+.sw span{padding:6px 11px;font-size:13.5px;color:var(--muted)}.sw span.on{background:var(--blue);color:#fff;font-weight:600}
+.nav{display:flex;align-items:center;gap:8px}.arr{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--surface)}
+.title{flex:1;text-align:center;font-weight:600;font-size:16px}.title small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.chk{font-size:13px;color:var(--muted)}
+.head{display:grid;grid-template-columns:1fr 70px 66px 60px;gap:6px;padding:8px 18px 4px;font-size:11.5px;color:var(--muted)}.head span{text-align:right}.head span:first-child{text-align:left}
+.head .plan0{color:#8a93a3;font-weight:600}
+.list{flex:1;overflow:hidden;padding:0 12px 70px}
+.card{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.card h3{margin:0;padding:6px 10px 2px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 70px 66px 60px;gap:6px;align-items:center;padding:5px 10px;font-size:13.5px;border-top:1px solid var(--border)}.card h3+.row{border-top:0}
+.row span{text-align:right;font-variant-numeric:tabular-nums}.row span:first-child{text-align:left}
+.inp{border:1px solid var(--border);border-radius:5px;padding:2px 5px;background:var(--surface)}.inp.p0{color:#8a93a3}
+.ok{color:var(--ok)}.off{color:var(--off)}.unpl{background:var(--unpl);border-radius:4px}.mut{color:var(--muted)}
+.chips{display:flex;gap:6px;margin-top:8px}.chip{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;background:var(--surface);color:var(--muted)}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.r{display:grid;grid-template-columns:1fr 70px 66px 60px;gap:6px;align-items:center;padding:5px 10px;font-size:13.5px;border-top:1px solid var(--border);background:var(--surface)}.r:first-child{border-top:0}
+.r span{text-align:right;font-variant-numeric:tabular-nums}.r .m{text-align:left;color:var(--blue);font-weight:500}.r .m i{display:inline-block;width:16px;font-style:normal;color:var(--ok)}
+.r .in:not(:empty){border:1px solid var(--border);border-radius:5px;padding:2px 5px}.r .in:empty::before{content:"0";color:#c0c5cf;border:1px solid var(--border);border-radius:5px;padding:2px 5px;display:block}
+.r.cur{background:#eef3ff}
+.r.tot{font-weight:700;background:var(--line)}.r.tot .m{color:var(--text)}
+.bnav{position:absolute;left:0;right:0;bottom:0;height:58px;background:var(--surface);border-top:1px solid var(--border);display:flex}
+.bnav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);gap:3px}.bnav div.on{color:var(--blue);font-weight:600}.bnav i{width:22px;height:18px;border:2px solid currentColor;border-radius:4px}
+</style></head><body><div class="page">
+<h2>Verlauf auf dem Handy – Vorschlag</h2>
+<p class="sub">Nur ein Bild zum Vorstellen, mit erfundenen Zahlen. Auf dem Tablet bleibt alles, wie es ist.</p>
+
+<div class="col"><div class="phone"><div class="screen">
+<div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div>
+<div class="top">
+ <div class="seg"><div class="sw"><span class="on">Monat</span><span>Kategorie</span></div><div class="sw"><span>Plan1</span><span class="on">Plan0</span></div></div>
+ <div class="nav"><span class="arr">‹</span><div class="title">Juli 2026</div><span class="arr">›</span><span class="chk">☑ abgehakt</span></div>
+</div>
+<div class="head"><span></span><span class="plan0">Plan0</span><span>Gebucht</span><span>Prog</span></div>
+<div class="list">
+ <div class="card" style="background:var(--tint-i)"><h3>Einnahmen</h3>
+  <div class="row"><span>Gehalt Markus</span><span class="inp p0">5.200</span><span class="ok">5.380</span><span>5.380</span></div>
+  <div class="row"><span>Kindergeld</span><span class="inp p0">250</span><span class="ok">255</span><span>255</span></div>
+ </div>
+ <div class="card" style="background:var(--tint-e)"><h3>Wohnen</h3>
+  <div class="row"><span>Hauskredit</span><span class="inp p0">−1.250</span><span class="ok">−1.250</span><span>−1.250</span></div>
+  <div class="row"><span>Nebenkosten</span><span class="inp p0">−180</span><span class="off">−231</span><span>−231</span></div>
+ </div>
+ <div class="card" style="background:var(--tint-e)"><h3>Lebenshaltung</h3>
+  <div class="row"><span>Lebensmittel &amp; Haushalt</span><span class="inp p0">−900</span><span class="ok">−874</span><span>−874</span></div>
+  <div class="row"><span>Ausgehen</span><span class="inp p0">−150</span><span class="off">−212</span><span>−212</span></div>
+  <div class="row"><span>Klamotten Sophia</span><span class="inp p0">−60</span><span class="unpl">−89</span><span>−89</span></div>
+ </div>
+ <div class="card" style="background:var(--tint-e)"><h3>Sonstiges</h3>
+  <div class="row"><span>▸ Urlaube</span><span class="p0" style="color:#8a93a3">−2.000</span><span class="off">−2.510</span><span>−2.510</span></div>
+ </div>
+</div>
+<div class="bnav"><div><i></i>Dashboard</div><div><i></i>Konten</div><div class="on"><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div>
+</div></div>
+<p class="caption"><b>Monatsansicht mit Plan0.</b> Oben zwei Umschalter: <b>Monat | Kategorie</b> und <b>Plan1 | Plan0</b>. Mit Plan0 stehen in der ersten Spalte die Plan0-Zahlen, grau wie am Tablet, und sie sind änderbar. Gebucht und Prog bleiben gleich. Die Farbe bei Gebucht vergleicht weiter mit Plan1.</p></div>
+
+<div class="col"><div class="phone"><div class="screen">
+<div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div>
+<div class="top">
+ <div class="seg"><div class="sw"><span>Monat</span><span class="on">Kategorie</span></div><div class="sw"><span class="on">Plan1</span><span>Plan0</span></div></div>
+ <div class="nav"><span class="arr">‹</span><div class="title">Urlaube ▾<small>Sonstiges · 2026</small></div><span class="arr">›</span></div>
+ <div class="chips"><span class="chip on">Gesamt</span><span class="chip">Schottland</span><span class="chip">Ostsee</span></div>
+</div>
+<div class="head"><span>Monat</span><span>Plan1</span><span>Gebucht</span><span>Prog</span></div>
+<div class="list"><div class="card">
+<div class="r"><span class="m"><i>✓</i>Jan</span><span class="in"></span><span class="b ok">–</span><span class="p">–</span></div><div class="r"><span class="m"><i>✓</i>Feb</span><span class="in"></span><span class="b unpl">−40</span><span class="p">−40</span></div><div class="r"><span class="m"><i>✓</i>Mär</span><span class="in">−300</span><span class="b ok">−280</span><span class="p">−280</span></div><div class="r"><span class="m"><i>✓</i>Apr</span><span class="in"></span><span class="b ok">–</span><span class="p">–</span></div><div class="r"><span class="m"><i>✓</i>Mai</span><span class="in">−800</span><span class="b off">−910</span><span class="p">−910</span></div><div class="r"><span class="m"><i>✓</i>Jun</span><span class="in"></span><span class="b unpl">−60</span><span class="p">−60</span></div><div class="r"><span class="m"><i>✓</i>Jul</span><span class="in">−2.400</span><span class="b ok">−2.510</span><span class="p">−2.510</span></div><div class="r cur"><span class="m"><i></i>Aug</span><span class="in">−1.200</span><span class="b "></span><span class="p mut">−1.200</span></div><div class="r"><span class="m"><i></i>Sep</span><span class="in"></span><span class="b "></span><span class="p mut">–</span></div><div class="r"><span class="m"><i></i>Okt</span><span class="in"></span><span class="b "></span><span class="p mut">–</span></div><div class="r"><span class="m"><i></i>Nov</span><span class="in">−400</span><span class="b "></span><span class="p mut">−400</span></div><div class="r"><span class="m"><i></i>Dez</span><span class="in"></span><span class="b "></span><span class="p mut">–</span></div>
+<div class="r tot"><span class="m">Jahr</span><span>−5.100</span><span>−3.800</span><span>−5.400</span></div>
+</div></div>
+<div class="bnav"><div><i></i>Dashboard</div><div><i></i>Konten</div><div class="on"><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div>
+</div></div>
+<p class="caption"><b>Neue Kategorie-Ansicht.</b> Eine Kategorie, Januar bis Dezember, unten die Jahressumme. Mit ‹ › blätterst du zur nächsten Kategorie, und ein Tipp auf den Namen öffnet eine Liste mit Suche. Die Chips zeigen <b>Gesamt</b> oder eine einzelne Aufschlüsselungszeile. Abgehakte Monate haben ein ✓, der aktuelle Monat ist hellblau. Ein Tipp auf den Monat springt in die Monatsansicht, ein Tipp auf Gebucht öffnet die Buchungen in Konten.</p></div>
+</div></body></html>
