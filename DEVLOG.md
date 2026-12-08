@@ -2824,3 +2824,15 @@ Markus approved `mockups/mockup-konten-phone-filters.*`. **Built (SPEC §3a, COD
 Markus asked for a chip that leaves the fixed costs out, plus a new bar order. **Built:** the chip row is now Alle · **Ohne Fixkosten** · Ausgaben · Einnahmen. "Ohne Fixkosten" shows every bar except Krankenkasse, Hauskredit and Steuerausgaben, and Rente is on the list too (`FIXKOSTEN`, `lib/status.js`). Rente has had no Status bar since it became the Abeille pot, so in practice that leaves three bars out. The bars are sorted by the size of the yearly Plan1 amount, largest first, with income and expenses mixed; before, the order was most negative to most positive. SPEC §3f updated, status test adjusted. Checked in the harness (1280 px): 6 bars → 3 with the chip, sorted Gehalt, Hauskredit, Lebensmittel, … 313 tests, lint and build pass.
 
 **Interpretations, still open for Markus:** (1) "Ohne Fixkosten" applies to the "Alle" view, so income bars stay visible. It could instead be "Ausgaben ohne Fixkosten". (2) "Largest number" is read as the yearly plan amount. It could instead be the amount spent so far, or the bar height.
+
+## Session 40, continued — 2026-12-08 — Status chips corrected (§3f)
+
+This corrects the previous entry. Markus set the chip rules:
+- **Fixkosten** shows only the Fixkosten. The flag is `isFixkosten`, the same one Planung uses, rather than a name list.
+- **Ausgaben** shows the expenses without the Fixkosten.
+- **Einnahmen** is unchanged.
+- **Alle** shows expenses first, then income, each side sorted largest yearly Plan1 amount first.
+
+The bars carry a `fix` flag from `lib/status.js` and the old `FIXKOSTEN` name list is gone. +1 test (314). Harness: Alle = Hauskredit, Lebensmittel, Steuerausgaben, Krankenkasse, Tanken, then Gehalt, Kindergeld. Fixkosten shows 3 bars, Ausgaben 2, Einnahmen 2.
+
+**Open for Markus:** Rente has no Status bar, because it is the Abeille pot now and no longer a category, so the Fixkosten chip cannot show it. One option is a Rente bar built from the Rente pot: the plan would be the planned payments into the pot, the actual what has been paid in. That is awaiting his answer.

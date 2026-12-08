@@ -15,10 +15,6 @@ import { budgetTopLineMonths } from './budget'
 
 export const PACING_MODES = ['fixed-profile', 'yearly-rolling']
 
-// Fixkosten (Dec 2026, Markus): the Status chip "Ohne Fixkosten" leaves these categories out.
-// Rente has no bar of its own since it became the Abeille pot; it stays listed in case it returns.
-export const FIXKOSTEN = ['Krankenkasse', 'Hauskredit', 'Steuerausgaben', 'Rente']
-
 /**
  * @param {object} p
  * @param {Array} p.categories      all categories (leaf ones have parentCategoryId)
@@ -27,7 +23,8 @@ export const FIXKOSTEN = ['Krankenkasse', 'Hauskredit', 'Steuerausgaben', 'Rente
  * @param {Array} p.transactions
  * @param {number} p.year
  * @param {number} p.month          the current month marker 0..12 (Verlauf's last ticked month)
- * @returns {Array} bars, largest yearly Plan1 amount first (income and expenses mixed, Dec 2026)
+ * @returns {Array} bars: expenses first, then income, each largest yearly Plan1 amount first (Dec 2026).
+ *   `fix` marks a Fixkosten category (§2.4 isFixkosten, the same flag Planung uses).
  */
 export function statusBars({ categories, budgets, yearSettings = [], transactions, year, month }) {
   const index = categoryActualIndex(transactions, year)
@@ -57,6 +54,7 @@ export function statusBars({ categories, budgets, yearSettings = [], transaction
       id: c.id,
       name: c.name,
       side: side > 0 ? 'income' : 'expense',
+      fix: Boolean(c.isFixkosten),
       pacingMode,
       annualCents: annual,
       actualCents: actual,
@@ -68,7 +66,8 @@ export function statusBars({ categories, budgets, yearSettings = [], transaction
       total: plan.yearTotal,
     })
   }
-  return bars.sort((a, b) => b.annualCents - a.annualCents || a.name.localeCompare(b.name, 'de'))
+  const sideRank = (b) => (b.side === 'expense' ? 0 : 1)
+  return bars.sort((a, b) => sideRank(a) - sideRank(b) || b.annualCents - a.annualCents || a.name.localeCompare(b.name, 'de'))
 }
 
 /** Compact amount label: 14 · 469 · 1,4k · 10k · 32k (input in cents). */

@@ -39,13 +39,23 @@ describe('statusBars', () => {
     expect(b.dotH).toBeCloseTo(5)
     expect(b.redH).toBe(0)
   })
-  it('income is a bar of its own side, only closed months count, sorted by yearly plan amount, largest first, unplanned left out', () => {
+  it('income is a bar of its own side, only closed months count, expenses first then income, each largest plan first, unplanned left out', () => {
     const t = [tx(1, 'pay', 400000), tx(9, 'pay', 400000), tx(1, 'none', -100)]
     const bars = statusBars({ categories: cats, budgets, transactions: t, year: 2026, month: 8 })
-    expect(bars.map((x) => x.id)).toEqual(['pay', 'food', 'cloth']) // 48k, 12k, 6k
-    const pay = bars[0]
+    expect(bars.map((x) => x.id)).toEqual(['food', 'cloth', 'pay']) // expenses 12k, 6k, then income 48k
+    const pay = bars[2]
     expect(pay.side).toBe('income')
     expect(pay.actualCents).toBe(400000) // September is after the marker
+  })
+})
+
+describe('statusBars order and Fixkosten flag', () => {
+  it('sorts each side by size, expenses before income, and marks isFixkosten', () => {
+    const c2 = [{ id: 'g', name: 'G', parentCategoryId: null }, { id: 'a', name: 'A', parentCategoryId: 'g' }, { id: 'b', name: 'B', parentCategoryId: 'g', isFixkosten: true }, { id: 'i1', name: 'I1', parentCategoryId: 'g' }, { id: 'i2', name: 'I2', parentCategoryId: 'g' }]
+    const b2 = [...flat('a', -1000), ...flat('b', -5000), ...flat('i1', 2000), ...flat('i2', 9000)]
+    const bars = statusBars({ categories: c2, budgets: b2, transactions: [], year: 2026, month: 3 })
+    expect(bars.map((x) => x.id)).toEqual(['b', 'a', 'i2', 'i1'])
+    expect(bars.filter((x) => x.fix).map((x) => x.id)).toEqual(['b'])
   })
 })
 
