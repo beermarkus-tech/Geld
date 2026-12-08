@@ -616,7 +616,9 @@ Applying a saved filter fully replaces the grid's current filter state (quick-fi
 - **Plan1 | Plan0** — the first figure column shows that plan. Plan0 is grey as on the tablet and **editable** too, top lines and split lines alike. Gebucht and Prog stay as they are; Gebucht's colour always checks against Plan1, as in the grid. Plan0's split lines have no Gebucht.
 - **Monat | Kategorie** — *Kategorie* shows one category or pot with **January to December** as rows (Monat · Plan · Gebucht · Prog) and a **Jahr** total. ‹ › step to the previous/next category in Verlauf's order; the name is a searchable list. A category with split lines shows chips **Gesamt** plus one per line (Übergruppen included), so a single line can be followed over the year; its block is opened for that. Ticked months carry ✓, the current month is tinted. A tap on a month opens the month view at that month; a tap on Gebucht opens the bookings in Konten. Plan figures are typed in as in the month view (not where the category is a sum of split lines).
 
-So "Not on the phone" above no longer includes Plan0.
+So "Not on the phone" above no longer includes Plan0 — nor cell comments:
+
+**Cell comments on the phone (Dec 2026, Markus):** the same comments as the grid's (§2.7d, `cellComments`, per row and month). In both phone views a figure with a comment carries the grid's corner marker and its text is shown in a small line under its row ("💬 Plan1: …", "💬 Prog: …"); a tap on that line opens the comment full screen to change or delete it (emptying it deletes it). A **💬 Kommentare** switch at the top turns every figure into a button (dashed border) that opens its comment — new or existing — instead of editing the figure. Gebucht belongs to the Plan1 row (its comment is the Plan1 cell's); in Plan0 view Gebucht's marker therefore shows Plan1's comment. Comments on the category name (the grid's year cell) are not shown on the phone.
 
 **Back from Konten on the phone (Nov 2026):** wherever Konten was opened from another screen (Verlauf, Quickview, Urlaube, Dashboard, Außenstände), a "← Zurück zu …" button above the toolbar does what Esc does on the tablet.
 

@@ -80,7 +80,7 @@ function Switch({ options, value, onChange, label }) {
   )
 }
 
-export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, onToggleClosed, checkOf, onSave, onOpenBookings, onToggleBlock, nameOf, plan = 'plan1', onPlanChange }) {
+export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, onToggleClosed, checkOf, onSave, onOpenBookings, onToggleBlock, nameOf, plan = 'plan1', onPlanChange, commentOf = () => null, onSaveComment = () => {} }) {
   const [month, setMonth] = useState(initialMonth)
   const [mode, setModeState] = useState(() => (ui.get('verlauf', 'phoneMode') === 'category' ? 'category' : 'month'))
   const [catKey, setCatKeyState] = useState(() => ui.get('verlauf', 'phoneCategory'))
@@ -94,10 +94,48 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
     setLineId(null)
     ui.set('verlauf', 'phoneCategory', k)
   }
+  // Cell comments (Dec 2026, Markus): shown under their row; the 💬 switch turns every figure into
+  // a button that opens its comment (new or existing) instead of editing the figure.
+  const [commentMode, setCommentMode] = useState(false)
+  const [editing, setEditing] = useState(null) // { row, m, title }
   const i = month - 1
   const closed = closedMonths.includes(month)
   const isPlan0 = plan === 'plan0'
   const planLabel = isPlan0 ? 'Plan0' : 'Plan1'
+  const rowKind = (row) => (row.rowLabel === 'Prog' ? 'Prog' : row.rowLabel === 'Plan0' ? 'Plan0' : row.rowLabel === 'Plan1' ? 'Plan1' : nameOf(row))
+  const commentText = (row, m) => (row ? commentOf(row.rowId, m) : null)
+  const openComment = (row, m, where) => setEditing({ row, m, title: `${where} · ${rowKind(row)} · ${MONTHS[m - 1]}` })
+  // A figure cell: in comment mode a button that opens the comment; else the figure itself.
+  // Either way an orange corner marks a cell that has a comment.
+  function fig({ row, m, where, text, children }) {
+    const has = Boolean(commentText(row, m))
+    const mark = has ? ' has-cell-comment' : '' // the grid's own corner marker (index.css)
+    if (commentMode && row)
+      return (
+        <button type="button" onClick={() => openComment(row, m, where)} aria-label={`Kommentar ${rowKind(row)} ${MONTHS[m - 1]}`} className={`tabular-figure relative min-h-7 rounded border border-dashed border-[var(--color-computed)] px-1 text-right${mark}`}>
+          {text}
+        </button>
+      )
+    return (
+      <div className={`relative min-w-0${mark}`}>
+        {children}
+      </div>
+    )
+  }
+  // The comments of one displayed line, as small tappable lines under it.
+  function commentLines(items) {
+    const shown = items.filter((x) => commentText(x.row, x.m))
+    if (shown.length === 0) return null
+    return (
+      <div className="flex flex-col gap-0.5 px-3 pb-1.5">
+        {shown.map((x) => (
+          <button key={`${x.row.rowId}|${x.m}`} type="button" onClick={() => openComment(x.row, x.m, x.where)} className="text-left text-xs text-[var(--color-text-muted)]">
+            💬 <span className="font-medium">{x.label ?? rowKind(x.row)}:</span> <span className="whitespace-pre-wrap">{commentText(x.row, x.m)}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
 
   // One entry per category/pot: its Prog, Plan1 and Plan0 rows plus the shown split lines of each.
   const blocks = []
@@ -139,8 +177,18 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
     <div className="flex flex-wrap gap-2">
       <Switch label="Ansicht" options={[['month', 'Monat'], ['category', 'Kategorie']]} value={mode} onChange={setMode} />
       <Switch label="Plan" options={[['plan1', 'Plan1'], ['plan0', 'Plan0']]} value={plan} onChange={onPlanChange} />
+      <button
+        type="button"
+        aria-pressed={commentMode}
+        onClick={() => setCommentMode((v) => !v)}
+        className={`rounded-md border px-2.5 py-1.5 text-sm ${commentMode ? 'border-[var(--color-computed)] bg-[var(--color-computed)] font-medium text-white' : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'}`}
+      >
+        💬 Kommentare
+      </button>
+      {commentMode && <p className="w-full text-xs text-[var(--color-text-muted)]">Tippe auf eine Zahl, um ihren Kommentar zu sehen oder zu schreiben.</p>}
     </div>
   )
+  const sheet = editing && <CommentSheet title={editing.title} initial={commentText(editing.row, editing.m) ?? ''} onClose={() => setEditing(null)} onSave={(t) => { onSaveComment(editing.row.rowId, editing.m, t); setEditing(null) }} />
   const colHead = (first) => (
     <div className={`${COLS} px-1 text-xs text-[var(--color-text-muted)]`}>
       <span>{first}</span>
@@ -204,30 +252,53 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
                 const isClosed = closedMonths.includes(m)
                 const bk = checkRow?.actuals ? checkRow.actuals[mi] : null
                 const status = checkRow ? checkOf(checkRow, mi) : null
+                const where = catLine ? `${cat.name} › ${nameOf(catLine)}` : cat.name
                 return (
-                  <div key={m} className={`${COLS} border-t border-[var(--color-border)] px-3 py-1.5 text-sm first:border-t-0 ${m === currentMonth ? 'bg-[color-mix(in_srgb,var(--color-computed)_8%,var(--color-surface))]' : ''}`}>
+                  <div key={m} className={`border-t border-[var(--color-border)] first:border-t-0 ${m === currentMonth ? 'bg-[color-mix(in_srgb,var(--color-computed)_8%,var(--color-surface))]' : ''}`}>
+                  <div className={`${COLS} px-3 py-1.5 text-sm`}>
                     <button type="button" onClick={() => openMonth(m)} className="flex items-center gap-1 text-left font-medium text-[var(--color-computed)]">
                       <span className="w-4 text-[var(--color-plan-ok)]">{isClosed ? '✓' : ''}</span>
                       {name.slice(0, 3)}
                     </button>
-                    {editable ? (
-                      <PlanInput cents={shown.months[mi]} onSave={(c) => onSave(shown, m, c)} muted={isPlan0} label={`${planLabel} ${name}`} />
-                    ) : (
-                      <span className={`tabular-figure text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{euro(shown.months[mi])}</span>
-                    )}
-                    {bk === null ? (
-                      <span />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onOpenBookings(checkRow, m)}
-                        className="tabular-figure rounded px-1 text-right"
-                        style={{ color: CHECK_COLOR[status], backgroundColor: status === 'unplanned' ? 'var(--color-plan-unplanned)' : undefined }}
-                      >
-                        {euro(bk)}
-                      </button>
-                    )}
-                    <span className={`tabular-figure text-right ${isClosed ? '' : 'text-[var(--color-text-muted)]'}`}>{catLine ? '' : euro(cat.prog.months[mi])}</span>
+                    {fig({
+                      row: shown,
+                      m,
+                      where,
+                      text: euro(shown.months[mi]),
+                      children: editable ? (
+                        <PlanInput cents={shown.months[mi]} onSave={(c) => onSave(shown, m, c)} muted={isPlan0} label={`${planLabel} ${name}`} />
+                      ) : (
+                        <span className={`tabular-figure block text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{euro(shown.months[mi])}</span>
+                      ),
+                    })}
+                    {fig({
+                      row: checkRow !== shown ? checkRow : null,
+                      m,
+                      where,
+                      text: bk === null ? '' : euro(bk),
+                      children:
+                        bk === null ? (
+                          <span />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onOpenBookings(checkRow, m)}
+                            className="tabular-figure w-full rounded px-1 text-right"
+                            style={{ color: CHECK_COLOR[status], backgroundColor: status === 'unplanned' ? 'var(--color-plan-unplanned)' : undefined }}
+                          >
+                            {euro(bk)}
+                          </button>
+                        ),
+                    })}
+                    {fig({
+                      row: catLine ? null : cat.prog,
+                      m,
+                      where,
+                      text: euro(cat.prog.months[mi]),
+                      children: <span className={`tabular-figure block text-right ${isClosed ? '' : 'text-[var(--color-text-muted)]'}`}>{catLine ? '' : euro(cat.prog.months[mi])}</span>,
+                    })}
+                  </div>
+                  {commentLines([{ row: shown, m, where }, ...(checkRow && checkRow !== shown ? [{ row: checkRow, m, where }] : []), ...(catLine ? [] : [{ row: cat.prog, m, where }])])}
                   </div>
                 )
               })}
@@ -240,6 +311,7 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
             </section>
           </>
         )}
+        {sheet}
       </div>
     )
   }
@@ -288,34 +360,63 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
                     )}
                     <span className="line-clamp-2 hyphens-auto leading-tight [overflow-wrap:anywhere]">{b.name}</span>
                   </span>
-                  {p && !p.rowHasBreakdown ? (
-                    <PlanInput cents={p.months[i]} onSave={(c) => onSave(p, month, c)} muted={isPlan0} label={planLabel} />
-                  ) : (
-                    <span className={`tabular-figure text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{p ? euro(p.months[i]) : ''}</span>
-                  )}
-                  {bk === null ? (
-                    <span />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onOpenBookings(p1, month)}
-                      className="tabular-figure rounded px-1 text-right underline-offset-2 hover:underline"
-                      style={{ color: CHECK_COLOR[status], backgroundColor: status === 'unplanned' ? 'var(--color-plan-unplanned)' : undefined }}
-                    >
-                      {euro(bk)}
-                    </button>
-                  )}
-                  <span className={`tabular-figure text-right ${closed ? '' : 'text-[var(--color-text-muted)]'}`}>{euro(b.prog.months[i])}</span>
+                  {fig({
+                    row: p,
+                    m: month,
+                    where: b.name,
+                    text: p ? euro(p.months[i]) : '',
+                    children:
+                      p && !p.rowHasBreakdown ? (
+                        <PlanInput cents={p.months[i]} onSave={(c) => onSave(p, month, c)} muted={isPlan0} label={planLabel} />
+                      ) : (
+                        <span className={`tabular-figure block text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{p ? euro(p.months[i]) : ''}</span>
+                      ),
+                  })}
+                  {fig({
+                    row: p1 !== p ? p1 : null, // the same comment as the plan cell otherwise
+                    m: month,
+                    where: b.name,
+                    text: bk === null ? '' : euro(bk),
+                    children:
+                      bk === null ? (
+                        <span />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onOpenBookings(p1, month)}
+                          className="tabular-figure w-full rounded px-1 text-right underline-offset-2 hover:underline"
+                          style={{ color: CHECK_COLOR[status], backgroundColor: status === 'unplanned' ? 'var(--color-plan-unplanned)' : undefined }}
+                        >
+                          {euro(bk)}
+                        </button>
+                      ),
+                  })}
+                  {fig({
+                    row: b.prog,
+                    m: month,
+                    where: b.name,
+                    text: euro(b.prog.months[i]),
+                    children: <span className={`tabular-figure block text-right ${closed ? '' : 'text-[var(--color-text-muted)]'}`}>{euro(b.prog.months[i])}</span>,
+                  })}
                 </div>
+                {commentLines([...(p ? [{ row: p, m: month, where: b.name }] : []), ...(p1 && p1 !== p ? [{ row: p1, m: month, where: b.name }] : []), { row: b.prog, m: month, where: b.name }])}
                 {p?.blockExpanded &&
                   linesOf(b).map((l) => (
-                    <div key={l.rowId} className={`${COLS} bg-[var(--color-breakdown-tint)] px-3 py-1 text-xs`}>
+                    <div key={l.rowId} className="bg-[var(--color-breakdown-tint)]">
+                    <div className={`${COLS} px-3 py-1 text-xs`}>
                       <span className={`line-clamp-2 leading-tight ${l.isChildLine ? 'pl-8' : 'pl-5'} ${l.rowLabel === 'Rollup' ? 'font-medium' : ''}`}>{nameOf(l)}</span>
-                      {l.rowLabel === 'Rollup' ? (
-                        <span className={`tabular-figure text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{euro(l.months[i])}</span>
-                      ) : (
-                        <PlanInput small cents={l.months[i]} onSave={(c) => onSave(l, month, c)} muted={isPlan0} label={planLabel} />
-                      )}
+                      {fig({
+                        row: l,
+                        m: month,
+                        where: b.name,
+                        text: euro(l.months[i]),
+                        children:
+                          l.rowLabel === 'Rollup' ? (
+                            <span className={`tabular-figure block text-right ${isPlan0 ? 'text-[var(--color-text-muted)]' : ''}`}>{euro(l.months[i])}</span>
+                          ) : (
+                            <PlanInput small cents={l.months[i]} onSave={(c) => onSave(l, month, c)} muted={isPlan0} label={planLabel} />
+                          ),
+                      })}
                       {l.actuals ? (
                         <button type="button" onClick={() => onOpenBookings(l, month)} className="tabular-figure text-right" style={{ color: CHECK_COLOR[checkOf(l, i)] }}>
                           {euro(l.actuals[i])}
@@ -325,12 +426,48 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
                       )}
                       <span />
                     </div>
+                    {commentLines([{ row: l, m: month, where: b.name }])}
+                    </div>
                   ))}
               </div>
             )
           })}
         </section>
       ))}
+      {sheet}
+    </div>
+  )
+}
+
+// The comment of one figure, full screen like the booking form: read, change, delete.
+function CommentSheet({ title, initial, onSave, onClose }) {
+  const [text, setText] = useState(initial)
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--color-bg)]" role="dialog" aria-label="Kommentar">
+      <div className="flex shrink-0 items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2">
+        <button type="button" onClick={onClose} className="rounded px-2 py-2 text-base text-[var(--color-text-muted)]">
+          Abbrechen
+        </button>
+        <h2 className="flex-1 text-center text-lg font-semibold">Kommentar</h2>
+        <button type="button" onClick={() => onSave(text)} className="rounded-lg bg-[var(--color-computed)] px-4 py-2 text-base font-medium text-white">
+          Speichern
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <p className="text-sm text-[var(--color-text-muted)]">{title}</p>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          autoFocus
+          placeholder="Kommentar…"
+          className="min-h-40 flex-1 resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-lg leading-relaxed focus:border-[var(--color-computed)] focus:outline-none"
+        />
+        {initial && (
+          <button type="button" onClick={() => onSave('')} className="self-start rounded-lg border border-[var(--color-alert)] px-4 py-2 text-base text-[var(--color-alert)]">
+            Kommentar löschen
+          </button>
+        )}
+      </div>
     </div>
   )
 }

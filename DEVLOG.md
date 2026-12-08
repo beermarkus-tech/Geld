@@ -2867,3 +2867,14 @@ Harness (Pixel 7, new `?s=verlauf` entry):
 - A tap on Jul returns to Juli.
 
 314 tests, lint and build pass.
+
+## Session 40, continued — 2026-12-08 — Verlauf phone: cell comments; Plan0 in the Kategorie view (§3b)
+
+**Plan0 in the Kategorie view:** Markus asked for it to be editable. It already was through the Plan0 switch: 12 inputs, checked in the harness. The exception is a category whose figure is the sum of its split lines; there the lines are edited through the chips, same as the tablet. If Markus saw something else on the phone (an old cached build?), it is still open.
+
+**Comments on the phone (built):** `VerlaufMonth.jsx` gets `commentOf(rowId, m)` and `onSaveComment(rowId, m, text)` from Verlauf. These use `commentsByKey` and `saveCellComment`, the same documents as the grid.
+- Each cell with a comment shows the corner marker (`.has-cell-comment`), and the comment text appears in a line under its row. Tapping that line opens `CommentSheet`, a full-screen editor where the comment can be changed, saved or deleted.
+- A "💬 Kommentare" switch turns every figure into a button that opens the comment for that figure.
+- Name/year comments (colId `label`) are not shown on the phone.
+
+Harness: a comment was shown, edited, created on Prog, shown in the Kategorie view and deleted. The writes have the grid's ids. Lint and build pass.

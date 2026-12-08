@@ -2221,6 +2221,8 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
         onToggleBlock={setBlockExpanded}
         plan={phonePlan}
         onPlanChange={setPhonePlan}
+        commentOf={(rowId, m) => commentsByKey.get(`${rowId}|m${m}`) ?? null}
+        onSaveComment={(rowId, m, text) => saveCellComment({ rowId, colId: `m${m}` }, text)}
         nameOf={(row) => row.breakdownLabel ?? tagName(row.renameTagId)}
       />
     )
