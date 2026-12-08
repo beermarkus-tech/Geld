@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konten auf dem Handy — Kartenliste (Mockup)</title>
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #fff; --text: #14181f; --muted: #6b7484; --border: #e2e5eb;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --purple: #7c3aed; --yellow: #facc15;
+    --red: #dc2626; --red-tint: #fee2e2; --line-tint: #f1f4f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: #d9dde4; color: var(--text); }
+  .page { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; padding: 28px 16px 40px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .caption { max-width: 360px; font-size: 14px; line-height: 1.4; color: #39404c; text-align: center; }
+  .caption b { color: var(--text); }
+  .phone { width: 360px; height: 760px; border-radius: 38px; background: #111; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+  .status { height: 26px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; }
+  .head { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px; }
+  .head h1 { flex: 1; margin: 0; font-size: 20px; }
+  .btn-new { background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 9px 13px; font-size: 15px; font-weight: 600; }
+  .tools { display: flex; gap: 8px; padding: 0 14px 10px; }
+  .select, .search { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--muted); }
+  .select { color: var(--text); white-space: nowrap; }
+  .search { flex: 1; }
+  .chip-y { background: var(--yellow); color: #3b2f00; border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .summary { margin: 0 14px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 14px; }
+  .summary b { color: var(--blue); font-variant-numeric: tabular-nums; }
+  .list { flex: 1; overflow: hidden; padding: 0 14px 80px; }
+  .day { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 2px 6px; display: flex; justify-content: space-between; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; position: relative; }
+  .card.needs { border-left: 5px solid var(--yellow); }
+  .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .who { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amt { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amt.plus { color: var(--green); }
+  .amt.transfer { color: var(--purple); }
+  .row2 { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .row2 .sep { opacity: .5; }
+  .missing { background: var(--yellow); color: #3b2f00; border-radius: 6px; padding: 0 6px; font-weight: 600; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12.5px; }
+  .tag.purple { background: #ede9fe; color: var(--purple); }
+  .tag.teal { background: #ccfbf1; color: #0f766e; }
+  .split-toggle { margin-left: auto; color: var(--blue); font-weight: 600; }
+  .lines { margin: 8px -4px -2px; border-top: 1px dashed var(--border); padding-top: 6px; }
+  .line { display: flex; justify-content: space-between; gap: 8px; background: var(--line-tint); border-radius: 8px; padding: 6px 8px; margin-top: 4px; font-size: 14px; }
+  .line span:last-child { font-variant-numeric: tabular-nums; }
+  .swipe-wrap { position: relative; margin-bottom: 6px; border-radius: 12px; overflow: hidden; background: var(--red); }
+  .swipe-wrap .del { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 15px; }
+  .swipe-wrap .card { margin: 0; transform: translateX(-96px); border-radius: 12px 0 0 12px; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: var(--surface); border-top: 1px solid var(--border); display: flex; }
+  .nav div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); gap: 3px; }
+  .nav div.on { color: var(--blue); font-weight: 600; }
+  .nav i { width: 22px; height: 18px; border: 2px solid currentColor; border-radius: 4px; }
+  .hint { position: absolute; right: 22px; font-size: 22px; }
+  .tap { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: rgba(37,99,235,.25); border: 2px solid rgba(37,99,235,.6); }
+  h2 { width: 100%; text-align: center; margin: 0 0 4px; font-size: 20px; }
+  .sub { width: 100%; text-align: center; margin: 0 0 8px; color: #39404c; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2>Konten auf dem Handy – Vorschlag Kartenliste</h2>
+  <p class="sub">Nur ein Bild zum Vorstellen, mit erfundenen Beispieldaten. Auf dem Tablet bliebe die Tabelle, wie sie ist.</p>
+
+  <!-- Phone 1: normal list -->
+  <div class="col">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div>
+      <div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div>
+      <div class="tools"><span class="select">Alle Konten ▾</span><span class="search">Suchen…</span><span class="chip-y">Andere (2)</span></div>
+      <div class="summary"><span>Barkonten</span><b>4.812,37 €</b><span style="color:var(--muted)">alle ▾</span></div>
+      <div class="list">
+        <div class="day"><span>Heute, Dienstag 8. Dezember</span><span>−58,40</span></div>
+        <div class="card needs">
+          <div class="row1"><span class="who">Boulangerie Paul</span><span class="amt">−8,40</span></div>
+          <div class="row2"><span>BNP</span><span class="sep">·</span><span class="missing">Kategorie fehlt</span></div>
+        </div>
+        <div class="card">
+          <div class="row1"><span class="who">Carrefour</span><span class="amt">−50,00</span></div>
+          <div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div>
+        </div>
+
+        <div class="day"><span>Montag, 7. Dezember</span><span>+3.840,12</span></div>
+        <div class="card">
+          <div class="row1"><span class="who">AIRBUS Gehalt</span><span class="amt plus">+4.210,12</span></div>
+          <div class="row2"><span>BNP</span><span class="sep">·</span><span>Gehalt Markus</span><span class="split-toggle">3 Positionen ▸</span></div>
+        </div>
+        <div class="card">
+          <div class="row1"><span class="who">Sparen Familie</span><span class="amt transfer">370,00</span></div>
+          <div class="row2"><span>BNP → Livret A</span><span class="sep">·</span><span class="tag purple">Sparen Familie</span></div>
+        </div>
+
+        <div class="day"><span>Samstag, 5. Dezember</span><span>−196,80</span></div>
+        <div class="card">
+          <div class="row1"><span class="who">Hotel Edinburgh</span><span class="amt">−164,00</span></div>
+          <div class="row2"><span>Visa Airbus</span><span class="sep">·</span><span>Urlaube</span><span class="tag teal">Schottland: Hotel</span></div>
+        </div>
+        <div class="card">
+          <div class="row1"><span class="who">Total Tankstelle</span><span class="amt">−32,80</span></div>
+          <div class="row2"><span>DKB</span><span class="sep">·</span><span>Tanken</span></div>
+        </div>
+      </div>
+      <div class="tap" style="left:150px; top:262px"></div>
+      <div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div>
+    </div></div>
+    <p class="caption"><b>Die normale Liste.</b> Oben Empfänger und Betrag groß, darunter Konto · Unterkategorie · Tags. Nach Tagen gruppiert, mit der Tagessumme rechts. Gelber Rand und „Kategorie fehlt“, wenn noch etwas fehlt. <b>Antippen</b> (blauer Kreis) öffnet direkt das Eingabefenster.</p>
+  </div>
+
+  <!-- Phone 2: split expanded + swipe delete -->
+  <div class="col">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div>
+      <div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div>
+      <div class="tools"><span class="select">BNP ▾</span><span class="search">Suchen…</span></div>
+      <div class="summary"><span>BNP</span><b>3.104,55 €</b><span style="color:var(--muted)">alle ▾</span></div>
+      <div class="list">
+        <div class="day"><span>Montag, 7. Dezember</span><span>+3.840,12</span></div>
+        <div class="card">
+          <div class="row1"><span class="who">AIRBUS Gehalt</span><span class="amt plus">+4.210,12</span></div>
+          <div class="row2"><span>BNP</span><span class="split-toggle">3 Positionen ▾</span></div>
+          <div class="lines">
+            <div class="line"><span>↳ Gehalt Markus</span><span>+5.380,00</span></div>
+            <div class="line"><span>↳ Steuern</span><span>−1.012,40</span></div>
+            <div class="line"><span>↳ Firmenwagen · <span class="tag purple">ESOP</span></span><span>−157,48</span></div>
+          </div>
+        </div>
+        <div class="swipe-wrap">
+          <div class="del">Löschen</div>
+          <div class="card">
+            <div class="row1"><span class="who">Sparen Familie</span><span class="amt transfer">370,00</span></div>
+            <div class="row2"><span>BNP → Livret A</span><span class="sep">·</span><span class="tag purple">Sparen Familie</span></div>
+          </div>
+        </div>
+
+        <div class="day"><span>Freitag, 4. Dezember</span><span>−89,90</span></div>
+        <div class="card">
+          <div class="row1"><span class="who">Amazon</span><span class="amt">−89,90</span></div>
+          <div class="row2"><span>BNP</span><span class="sep">·</span><span>Sonderausgaben</span></div>
+        </div>
+        <div class="day"><span>Donnerstag, 3. Dezember</span><span>−1.250,00</span></div>
+        <div class="card">
+          <div class="row1"><span class="who">Hauskredit</span><span class="amt">−1.250,00</span></div>
+          <div class="row2"><span>BNP</span><span class="sep">·</span><span>Hauskredit</span></div>
+        </div>
+      </div>
+      <div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div>
+    </div></div>
+    <p class="caption"><b>Aufgeteilte Buchung aufgeklappt</b> (Tipp auf „3 Positionen“) und <b>Löschen per Wischen</b> nach links, danach noch einmal bestätigen. Hier ist nur das Konto BNP gefiltert, so wie heute über die Konto-Auswahl.</p>
+  </div>
+</div>
+</body>
+</html>
