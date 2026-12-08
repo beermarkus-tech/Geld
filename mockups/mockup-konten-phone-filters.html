@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konten auf dem Handy — Filtern und Sortieren (Mockup)</title><style>
+  :root {
+    --bg: #f7f8fa; --surface: #fff; --text: #14181f; --muted: #6b7484; --border: #e2e5eb;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --purple: #7c3aed; --yellow: #facc15;
+    --red: #dc2626; --red-tint: #fee2e2; --line-tint: #f1f4f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: #d9dde4; color: var(--text); }
+  .page { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; padding: 28px 16px 40px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .caption { max-width: 360px; font-size: 14px; line-height: 1.4; color: #39404c; text-align: center; }
+  .caption b { color: var(--text); }
+  .phone { width: 360px; height: 760px; border-radius: 38px; background: #111; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 28px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+  .status { height: 26px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; }
+  .head { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px; }
+  .head h1 { flex: 1; margin: 0; font-size: 20px; }
+  .btn-new { background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 9px 13px; font-size: 15px; font-weight: 600; }
+  .tools { display: flex; gap: 8px; padding: 0 14px 10px; }
+  .select, .search { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 8px 10px; font-size: 14px; color: var(--muted); }
+  .select { color: var(--text); white-space: nowrap; }
+  .search { flex: 1; }
+  .chip-y { background: var(--yellow); color: #3b2f00; border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .summary { margin: 0 14px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 14px; }
+  .summary b { color: var(--blue); font-variant-numeric: tabular-nums; }
+  .list { flex: 1; overflow: hidden; padding: 0 14px 80px; }
+  .day { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 2px 6px; display: flex; justify-content: space-between; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; position: relative; }
+  .card.needs { border-left: 5px solid var(--yellow); }
+  .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .who { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amt { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amt.plus { color: var(--green); }
+  .amt.transfer { color: var(--purple); }
+  .row2 { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .row2 .sep { opacity: .5; }
+  .missing { background: var(--yellow); color: #3b2f00; border-radius: 6px; padding: 0 6px; font-weight: 600; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12.5px; }
+  .tag.purple { background: #ede9fe; color: var(--purple); }
+  .tag.teal { background: #ccfbf1; color: #0f766e; }
+  .split-toggle { margin-left: auto; color: var(--blue); font-weight: 600; }
+  .lines { margin: 8px -4px -2px; border-top: 1px dashed var(--border); padding-top: 6px; }
+  .line { display: flex; justify-content: space-between; gap: 8px; background: var(--line-tint); border-radius: 8px; padding: 6px 8px; margin-top: 4px; font-size: 14px; }
+  .line span:last-child { font-variant-numeric: tabular-nums; }
+  .swipe-wrap { position: relative; margin-bottom: 6px; border-radius: 12px; overflow: hidden; background: var(--red); }
+  .swipe-wrap .del { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 15px; }
+  .swipe-wrap .card { margin: 0; transform: translateX(-96px); border-radius: 12px 0 0 12px; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: var(--surface); border-top: 1px solid var(--border); display: flex; }
+  .nav div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); gap: 3px; }
+  .nav div.on { color: var(--blue); font-weight: 600; }
+  .nav i { width: 22px; height: 18px; border: 2px solid currentColor; border-radius: 4px; }
+  .hint { position: absolute; right: 22px; font-size: 22px; }
+  .tap { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: rgba(37,99,235,.25); border: 2px solid rgba(37,99,235,.6); }
+  h2 { width: 100%; text-align: center; margin: 0 0 4px; font-size: 20px; }
+  .sub { width: 100%; text-align: center; margin: 0 0 8px; color: #39404c; font-size: 14px; }
+
+  .chips { display:flex; gap:7px; overflow:hidden; padding:0 14px 8px; white-space:nowrap; }
+  .chip { border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:6px 11px; font-size:14px; color:var(--text); }
+  .chip.on { background:#dbe7fe; border-color:var(--blue); color:#1d4ed8; font-weight:600; }
+  .chip.y { background:var(--yellow); border-color:var(--yellow); color:#3b2f00; font-weight:600; }
+  .months { display:flex; gap:4px; padding:0 14px 8px; overflow:hidden; }
+  .months span { flex:none; padding:5px 9px; border-radius:8px; font-size:13.5px; color:var(--muted); background:var(--surface); border:1px solid var(--border); }
+  .months span.on { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:600; }
+  .count { padding:0 16px 4px; font-size:13px; color:var(--muted); display:flex; justify-content:space-between; }
+  .count a { color:var(--blue); font-weight:600; text-decoration:none; }
+  .shade { position:absolute; inset:0; background:rgba(0,0,0,.35); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--surface); border-radius:20px 20px 0 0; padding:10px 16px 18px; }
+  .grab { width:40px; height:5px; border-radius:3px; background:#cfd4dc; margin:0 auto 10px; }
+  .sheet h3 { margin:0 0 10px; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  .sheet h3 a { font-size:15px; color:var(--muted); font-weight:500; text-decoration:none; }
+  .sfield { border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:16px; color:var(--muted); margin-bottom:8px; }
+  .opt { display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid #eef0f3; font-size:16px; }
+  .opt .box { width:22px; height:22px; border:2px solid #b8bfca; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:15px; color:#fff; }
+  .opt .box.on { background:var(--blue); border-color:var(--blue); }
+  .opt .radio { width:22px; height:22px; border:2px solid #b8bfca; border-radius:50%; }
+  .opt .radio.on { border:7px solid var(--blue); }
+  .opt small { margin-left:auto; color:var(--muted); font-size:13px; }
+  .apply { margin-top:12px; background:var(--blue); color:#fff; border-radius:12px; text-align:center; padding:13px; font-size:17px; font-weight:600; }
+  .mgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:6px 0 4px; }
+  .mgrid span { text-align:center; padding:12px 0; border:1px solid var(--border); border-radius:10px; font-size:16px; }
+  .mgrid span.on { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:600; }
+  .mgrid span.off { color:#c3c8d0; }
+  .quick { display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
+</style></head><body><div class="page">
+<h2>Konten auf dem Handy – Vorschlag Filtern &amp; Sortieren</h2>
+<p class="sub">Nur ein Bild zum Vorstellen, mit erfundenen Beispieldaten. Die Filter sind dieselben wie die Spaltenfilter der Tabelle auf dem Tablet.</p>
+<div class="col"><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div><div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div><div class="tools"><span class="search">Suchen…</span></div>
+<div class="chips"><span class="chip on">November ×</span><span class="chip on">Lebensmittel ×</span><span class="chip">Konto ▾</span><span class="chip">Tag ▾</span><span class="chip">Betrag ▾</span></div>
+<div class="chips"><span class="chip">↓ Neueste zuerst</span><span class="chip y">Andere (2)</span><span class="chip">Gelöscht</span></div>
+<div class="count"><span>14 Buchungen · −612,40 €</span><a>Alle Filter löschen</a></div><div class="list">
+<div class="day"><span>Dienstag, 18. November</span><span>−63,20</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−51,70</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div><div class="card "><div class="row1"><span class="who">Lidl</span><span class="amt">−11,50</span></div><div class="row2"><span>DKB</span><span class="sep">·</span><span>Lebensmittel</span></div></div>
+<div class="day"><span>Samstag, 15. November</span><span>−84,30</span></div><div class="card "><div class="row1"><span class="who">Grand Frais</span><span class="amt">−84,30</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span><span class="tag teal">Gäste</span></div></div>
+<div class="day"><span>Mittwoch, 12. November</span><span>−42,10</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−42,10</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div></div><div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div></div></div><p class="caption"><b>Filter-Chips unter dem Suchfeld.</b> Blau = aktiv, mit × zum Entfernen. Darunter Sortierung, „Andere“ und „Gelöscht“. Eine Zeile zeigt, wie viele Buchungen übrig sind und ihre Summe.</p></div>
+<div class="col"><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div><div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div><div class="tools"><span class="search">Suchen…</span></div>
+<div class="chips"><span class="chip on">November ×</span><span class="chip on">Lebensmittel ×</span><span class="chip">Konto ▾</span><span class="chip">Tag ▾</span><span class="chip">Betrag ▾</span></div>
+<div class="chips"><span class="chip">↓ Neueste zuerst</span><span class="chip y">Andere (2)</span><span class="chip">Gelöscht</span></div>
+<div class="count"><span>14 Buchungen · −612,40 €</span><a>Alle Filter löschen</a></div><div class="list">
+<div class="day"><span>Dienstag, 18. November</span><span>−63,20</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−51,70</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div><div class="card "><div class="row1"><span class="who">Lidl</span><span class="amt">−11,50</span></div><div class="row2"><span>DKB</span><span class="sep">·</span><span>Lebensmittel</span></div></div>
+<div class="day"><span>Samstag, 15. November</span><span>−84,30</span></div><div class="card "><div class="row1"><span class="who">Grand Frais</span><span class="amt">−84,30</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span><span class="tag teal">Gäste</span></div></div>
+<div class="day"><span>Mittwoch, 12. November</span><span>−42,10</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−42,10</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div></div><div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div><div class="shade"></div>
+<div class="sheet"><div class="grab"></div><h3>Zeitraum <a>Zurücksetzen</a></h3>
+<div class="mgrid"><span>Jan</span><span>Feb</span><span>Mär</span><span>Apr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span class="on">Nov</span><span>Dez</span></div>
+<div class="quick"><span class="chip">Diesen Monat</span><span class="chip">Letzter Monat</span><span class="chip">Letzte 30 Tage</span><span class="chip">Ganzes Jahr</span><span class="chip">Von … bis …</span></div>
+<div class="opt" style="border:0;margin-top:6px"><span class="box"></span>Mehrere Monate auswählen</div>
+<div class="apply">14 Buchungen anzeigen</div></div></div></div><p class="caption"><b>Zeitraum:</b> ein Tipp auf einen Monat springt dorthin. Dazu Schnellwahl (diesen/letzten Monat, 30 Tage, ganzes Jahr, von–bis) und auf Wunsch mehrere Monate.</p></div>
+<div class="col"><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div><div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div><div class="tools"><span class="search">Suchen…</span></div>
+<div class="chips"><span class="chip on">November ×</span><span class="chip on">Lebensmittel ×</span><span class="chip">Konto ▾</span><span class="chip">Tag ▾</span><span class="chip">Betrag ▾</span></div>
+<div class="chips"><span class="chip">↓ Neueste zuerst</span><span class="chip y">Andere (2)</span><span class="chip">Gelöscht</span></div>
+<div class="count"><span>14 Buchungen · −612,40 €</span><a>Alle Filter löschen</a></div><div class="list">
+<div class="day"><span>Dienstag, 18. November</span><span>−63,20</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−51,70</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div><div class="card "><div class="row1"><span class="who">Lidl</span><span class="amt">−11,50</span></div><div class="row2"><span>DKB</span><span class="sep">·</span><span>Lebensmittel</span></div></div>
+<div class="day"><span>Samstag, 15. November</span><span>−84,30</span></div><div class="card "><div class="row1"><span class="who">Grand Frais</span><span class="amt">−84,30</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span><span class="tag teal">Gäste</span></div></div>
+<div class="day"><span>Mittwoch, 12. November</span><span>−42,10</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−42,10</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div></div><div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div><div class="shade"></div>
+<div class="sheet"><div class="grab"></div><h3>Unterkategorie <a>Zurücksetzen</a></h3>
+<div class="sfield">Suchen…</div>
+<div class="opt"><span class="box on">✓</span>Lebensmittel<small>Lebenshaltung · 293</small></div>
+<div class="opt"><span class="box"></span>Restaurant<small>Lebenshaltung · 41</small></div>
+<div class="opt"><span class="box"></span>Tanken<small>Auto · 38</small></div>
+<div class="opt"><span class="box"></span>Urlaube<small>Freizeit · 27</small></div>
+<div class="opt"><span class="box"></span>– ohne Kategorie –<small>2</small></div>
+<div class="apply">14 Buchungen anzeigen</div></div></div></div><p class="caption"><b>Jeder Chip öffnet ein Auswahlfenster von unten:</b> Suchfeld, Häkchen bei einem oder mehreren Einträgen, dahinter wie oft sie vorkommen. Genauso für Konto, Tag, Empfänger.</p></div>
+<div class="col"><div class="phone"><div class="screen"><div class="status"><span>9:41</span><span>▮▮▮ 85%</span></div><div class="head"><h1>Konten</h1><button class="btn-new">+ Neue Buchung</button></div><div class="tools"><span class="search">Suchen…</span></div>
+<div class="chips"><span class="chip on">November ×</span><span class="chip on">Lebensmittel ×</span><span class="chip">Konto ▾</span><span class="chip">Tag ▾</span><span class="chip">Betrag ▾</span></div>
+<div class="chips"><span class="chip">↓ Neueste zuerst</span><span class="chip y">Andere (2)</span><span class="chip">Gelöscht</span></div>
+<div class="count"><span>14 Buchungen · −612,40 €</span><a>Alle Filter löschen</a></div><div class="list">
+<div class="day"><span>Dienstag, 18. November</span><span>−63,20</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−51,70</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div><div class="card "><div class="row1"><span class="who">Lidl</span><span class="amt">−11,50</span></div><div class="row2"><span>DKB</span><span class="sep">·</span><span>Lebensmittel</span></div></div>
+<div class="day"><span>Samstag, 15. November</span><span>−84,30</span></div><div class="card "><div class="row1"><span class="who">Grand Frais</span><span class="amt">−84,30</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span><span class="tag teal">Gäste</span></div></div>
+<div class="day"><span>Mittwoch, 12. November</span><span>−42,10</span></div><div class="card "><div class="row1"><span class="who">Carrefour</span><span class="amt">−42,10</span></div><div class="row2"><span>BNP</span><span class="sep">·</span><span>Lebensmittel</span></div></div></div><div class="nav"><div><i></i>Dashboard</div><div class="on"><i></i>Konten</div><div><i></i>Verlauf</div><div><i></i>Quickview</div><div><i></i>Mehr</div></div><div class="shade"></div>
+<div class="sheet"><div class="grab"></div><h3>Sortieren</h3>
+<div class="opt"><span class="radio on"></span>Datum – neueste zuerst</div>
+<div class="opt"><span class="radio"></span>Datum – älteste zuerst</div>
+<div class="opt"><span class="radio"></span>Betrag – größte Ausgabe zuerst</div>
+<div class="opt"><span class="radio"></span>Betrag – größte Einnahme zuerst</div>
+<div class="opt"><span class="radio"></span>Empfänger A–Z</div>
+<div class="opt" style="border:0"><span class="radio"></span>Kategorie A–Z</div>
+</div></div></div><p class="caption"><b>Sortieren:</b> nach Datum (beide Richtungen), Betrag, Empfänger oder Kategorie. Nach Datum bleiben die Tagesüberschriften; bei anderer Sortierung eine einfache Liste.</p></div>
+</div></body></html>
