@@ -2844,3 +2844,7 @@ Markus dropped the idea of a Rente bar from the pot. **Built:**
 - On both layouts the yearly budget is printed in bold above every bar.
 
 Checked in the harness on Pixel 7 and at 1280 px. 314 tests, lint and build pass.
+
+## Session 40, continued — 2026-12-08 — Status: phone Ausgaben split moved to 1.000 € (§3f)
+
+Markus moved the line between the two phone Ausgaben chips from 2.000 € to **1.000 €** yearly Plan1 (`BIG_CENTS` in `StatusChart.jsx`). Exactly 1.000 € counts as "> 1.000". No other change.

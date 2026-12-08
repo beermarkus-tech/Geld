@@ -15,7 +15,7 @@ const AXIS = 34
 const TOP = 26
 const PLOT_H = 380
 const LABEL_H = 130
-const BIG_CENTS = 200000 // 2.000 € yearly Plan1: the line between the two Ausgaben chips
+const BIG_CENTS = 100000 // 1.000 € yearly Plan1: the line between the two Ausgaben chips
 
 const PACING_LABEL = { 'fixed-profile': 'Fester Verlauf (Plan Monat für Monat)', 'yearly-rolling': 'Rollierend (Rest ÷ verbleibende Monate)' }
 const DARK = { expense: 'var(--color-computed)', income: 'var(--color-income)' }
@@ -33,7 +33,7 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
     [categories, budgets, yearSettings, transactions, yearNum, month],
   )
   // Dec 2026 (Markus): Fixkosten = only the Fixkosten (Planung's isFixkosten); the expenses without them
-  // are one chip on the tablet and, on the phone only, split at a yearly budget of 2.000 € into two
+  // are one chip on the tablet and, on the phone only, split at a yearly budget of 1.000 € into two
   // chips, so each fits on the small screen. A choice made on the other layout maps across.
   const shown = !narrow && (side === 'big' || side === 'small') ? 'expense' : narrow && side === 'expense' ? 'big' : side
   const variable = (b) => b.side === 'expense' && !b.fix
@@ -79,7 +79,7 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
         <div className="ml-auto flex flex-wrap gap-2">
           {chip('all', 'Alle')}
           {chip('fix', 'Fixkosten')}
-          {narrow ? [chip('big', 'Ausgaben > 2.000 €'), chip('small', 'Ausgaben < 2.000 €')] : chip('expense', 'Ausgaben')}
+          {narrow ? [chip('big', 'Ausgaben > 1.000 €'), chip('small', 'Ausgaben < 1.000 €')] : chip('expense', 'Ausgaben')}
           {chip('income', 'Einnahmen')}
         </div>
       </div>
