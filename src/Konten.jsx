@@ -24,6 +24,7 @@ import { visibleSum } from './lib/visibleSum'
 import { tagBalance, tagFilterMatchIds, tagFilterTotal, tagJahresende } from './lib/tagBalance'
 import { qualifiedTagName, tagColorVar, tagParent } from './lib/tagStyle'
 import { useTagActions, useTags } from './TagsProvider'
+import KontenCards from './KontenCards'
 import NewBookingSheet from './NewBookingSheet'
 import TagEditor from './TagEditor'
 import { useNarrow } from './lib/useNarrow'
@@ -2869,6 +2870,28 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
     }, 900)
   }, [rows.length, gridReadyTick])
 
+  // Phone card list (KontenCards.jsx, Dec 2026): ids of the bookings the hidden grid lets through,
+  // the search text (on the phone the search field filters the cards), and the view helpers.
+  const [cardIds, setCardIds] = useState([])
+  const [cardSearch, setCardSearch] = useState('')
+  const txById = useMemo(() => Object.fromEntries(transactions.map((t) => [t.id, t])), [transactions])
+  const cardRows = useMemo(() => cardIds.map((id) => txById[id]).filter(Boolean), [cardIds, txById])
+  const cardView = {
+    konto: kontoValue,
+    amount: betragValue,
+    signedView: Boolean(filteredAccountId || filteredAllocationTargets),
+    subcat: (id) => (id ? categoryName(id) : '—'),
+    missing: (tx) => new Set(linesOf(tx).flatMap((l) => [...missingColumns(tx, l, needsCtx)])),
+    searchText: (tx) =>
+      [tx.displayLabel, tx.rawDescription, tx.detail, kontoValue(tx), unterkategorieValue(tx), kategorieValue(tx), tagsValue(tx), centsToEuro(betragValue(tx)), ...(tx.lines ?? []).map((l) => l.note)]
+        .join(' ')
+        .toLowerCase(),
+  }
+  useEffect(() => {
+    collectCards(gridRef.current?.api)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-collect when the phone layout or the grid appears
+  }, [narrow, gridReadyTick])
+
   const stillLoading = !(loaded.accounts && loaded.categories && tagsLoaded && loaded.transactions)
 
   if (stillLoading) {
@@ -2894,6 +2917,22 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
   // an expense breakdown, a claim/loan, or an unresolved legacy string)
   // goes through tagFilterTotal.
   const filteredTagForSum = accountFilter && !filteredAccountId ? tagById[accountFilter] : null
+  // Phone (Dec 2026): the card list shows the bookings the (hidden) grid lets through, in its order.
+  function collectCards(api) {
+    if (!narrow || !api) return
+    const ids = []
+    const seen = new Set()
+    api.forEachNodeAfterFilterAndSort((n) => {
+      const d = n.data
+      if (!d) return
+      const id = d.__isLine ? d.__parent.id : d.id
+      if (!seen.has(id)) {
+        seen.add(id)
+        ids.push(id)
+      }
+    })
+    setCardIds((prev) => (prev.length === ids.length && prev.every((x, i) => x === ids[i]) ? prev : ids))
+  }
   function recomputeVisibleSum(api) {
     const visible = []
     api.forEachNodeAfterFilterAndSort((n) => {
@@ -3007,6 +3046,7 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
             to be framed), so this is a separate browser window / the device's in-app browser. */}
         <button
           type="button"
+          hidden={narrow}
           onClick={searchEmpfaenger}
           title="Google-Suche nach dem Empfänger der markierten Zeile"
           className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-sm"
@@ -3085,9 +3125,10 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
             <input
               ref={findInputRef}
               type="text"
-              value={find.text}
-              onChange={(e) => findApiRef.current.run(e.target.value, 'type')}
+              value={narrow ? cardSearch : find.text}
+              onChange={(e) => (narrow ? setCardSearch(e.target.value) : findApiRef.current.run(e.target.value, 'type'))}
               onKeyDown={(e) => {
+                if (narrow) return
                 if (e.key === 'Enter') {
                   e.preventDefault()
                   findApiRef.current.run(find.text, e.shiftKey ? 'prev' : 'next')
@@ -3096,19 +3137,19 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
                   findApiRef.current.close()
                 }
               }}
-              placeholder="Suchen (Strg+F)"
+              placeholder={narrow ? 'Suchen…' : 'Suchen (Strg+F)'}
               aria-label="In der Tabelle suchen"
               title="Enter = nächster Treffer, Umschalt+Enter = voriger, Esc = zurück zur Tabelle"
               className={`absolute left-0 top-0 h-8 w-full rounded-md border bg-[var(--color-surface)] py-1 pl-2 pr-24 text-sm leading-5 text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] placeholder:opacity-50 ${
                 find.text && find.total === 0 ? 'border-[var(--color-plan-off)]' : 'border-[var(--color-border)]'
               }`}
             />
-            {find.text && (
+            {!narrow && find.text && (
               <span className={`pointer-events-none absolute right-14 top-1.5 text-xs tabular-nums ${find.total === 0 ? 'text-[var(--color-plan-off)]' : 'text-[var(--color-text-muted)]'}`}>
                 {find.total === 0 ? 'kein Treffer' : `${find.index + 1}/${find.total}`}
               </span>
             )}
-            <div className="absolute right-1 top-1 flex">
+            <div className={narrow ? 'hidden' : 'absolute right-1 top-1 flex'}>
               {[
                 { dir: 'prev', label: 'Voriger Treffer', path: 'M3 10l5-5 5 5' },
                 { dir: 'next', label: 'Nächster Treffer', path: 'M3 6l5 5 5-5' },
@@ -3136,8 +3177,8 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
               toggles the same popover without needing the mouse; Escape (or
               Ctrl+I again) closes it — see the two effects above for the
               actual key handling. Always the very last/rightmost item in
-              the toolbar (Markus). */}
-          <div className="relative">
+              the toolbar (Markus). Not on the phone: no keyboard there. */}
+          <div className={narrow ? 'hidden' : 'relative'}>
             <button
               type="button"
               onMouseEnter={() => setShortcutsOpen(true)}
@@ -3328,7 +3369,20 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           reach the grid at all). This way the grid always has its own
           working internal scroll, and the page itself scrolls normally if
           the panel above is tall. */}
-      <div ref={gridWrapperRef} className="h-[70vh] min-h-[360px]">
+      {narrow && (
+        <KontenCards
+          rows={cardRows}
+          search={cardSearch}
+          view={cardView}
+          tagById={tagById}
+          showDaySums={Boolean(filteredAccountId)}
+          onOpen={openBookingSheet}
+          onDelete={softDeleteTx}
+          onRestore={restoreTx}
+        />
+      )}
+      {/* On the phone the grid stays mounted but hidden: it still filters and orders what the cards show. */}
+      <div ref={gridWrapperRef} className={narrow ? 'hidden' : 'h-[70vh] min-h-[360px]'}>
         <AgGridReact
           ref={gridRef}
           onGridReady={() => setGridReadyTick((t) => t + 1)}
@@ -3347,6 +3401,7 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           onModelUpdated={(e) => {
             recomputeVisibleSum(e.api)
             findApiRef.current.refresh()
+            collectCards(e.api)
           }}
           onFilterChanged={(e) => {
             setAnyColumnFilter(e.api.isAnyFilterPresent())

@@ -2808,3 +2808,9 @@ Markus: double-tap on a booking should open the form; fonts and fields too small
 
 **Proposed, not built (awaiting Markus):** a card list instead of the grid for Konten on the phone (see chat, Dec 8).
 
+## Session 40, continued — 2026-12-08 — Konten on the phone as a card list
+
+Markus approved the mockup (`mockups/mockup-konten-phone-cards.*`). **Built (SPEC §3a "Card list on the phone", CODEMAP):** `src/KontenCards.jsx`; the grid stays mounted but hidden on the phone and still does the filtering (account, Andere chips, Gelöscht, jumps), Konten hands the visible bookings to the cards. Day groups newest first (day total only with an account filter), yellow edge + "Kategorie fehlt", split lines unfold, swipe left → Löschen, tap → booking form (replaces the double-tap of the previous build), search field filters cards on the phone, Google-search and (i) hidden there; 150 cards per page. Tablet unchanged (checked at 1280 px). Harness (Pixel 7): cards render, split unfolds, swipe + Löschen soft-deletes, "tank" finds one card, tap opens the form. 311 tests, lint, build pass.
+
+**Not reachable on the phone any more:** the grid's per-column header filters (search field, account filter and chips remain). If Markus misses one, a filter sheet could follow.
+
