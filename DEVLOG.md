@@ -2848,3 +2848,22 @@ Checked in the harness on Pixel 7 and at 1280 px. 314 tests, lint and build pass
 ## Session 40, continued — 2026-12-08 — Status: phone Ausgaben split moved to 1.000 € (§3f)
 
 Markus moved the line between the two phone Ausgaben chips from 2.000 € to **1.000 €** yearly Plan1 (`BIG_CENTS` in `StatusChart.jsx`). Exactly 1.000 € counts as "> 1.000". No other change.
+
+## Session 40, continued — 2026-12-08 — Verlauf on the phone: Plan0/Plan1 switch and Kategorie view (§3b)
+
+Markus approved `mockups/mockup-verlauf-phone.*` and said Plan0 must be editable on the phone. **Built:** the phone view (`VerlaufMonth.jsx`) now has two switches.
+
+- **Plan1 | Plan0:** stored as `phonePlan`. Verlauf builds Plan0 rows while the phone shows them, through `includePlan0` = the tablet toggle or the phone choosing Plan0.
+- **Monat | Kategorie:** the Kategorie view shows one category over the year with a year total, a picker with ‹ ›, and chips for Gesamt or a single split line. It opens the block for that. A tap on a month jumps to the month view.
+- Mode, plan and the picked category are remembered on the device (`lib/uiState`).
+- Gebucht's colour checks against Plan1 throughout. Plan0 split lines show no Gebucht.
+
+The tablet is unchanged, apart from the Plan0 rows built while the phone shows Plan0. That matters only below tablet width.
+
+Harness (Pixel 7, new `?s=verlauf` entry):
+- Plan0 switch shows 5.200; editing writes `b-2026-plan0-geh-top-07`.
+- The Kategorie view shows Urlaube with its 12 months and Jahr.
+- The Schottland chip shows that line.
+- A tap on Jul returns to Juli.
+
+314 tests, lint and build pass.

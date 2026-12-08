@@ -509,6 +509,14 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
   // keeps that until touched again," regardless of what the global
   // checkbox does afterward.
   const [showPlan0, setShowPlan0] = useState(() => readBoolSetting(SHOW_PLAN0_KEY))
+  // Phone (Dec 2026, Markus): which plan the month/category view shows — its own switch, so Plan0's
+  // rows are built while the phone shows them, whatever the tablet's Plan0 toggle says.
+  const [phonePlan, setPhonePlanState] = useState(() => (ui.get('verlauf', 'phonePlan') === 'plan0' ? 'plan0' : 'plan1'))
+  function setPhonePlan(v) {
+    setPhonePlanState(v)
+    ui.set('verlauf', 'phonePlan', v)
+  }
+  const includePlan0 = showPlan0 || (narrow && phonePlan === 'plan0')
   const [showBreakdowns, setShowBreakdowns] = useState(() => readBoolSetting(SHOW_BREAKDOWNS_KEY))
   // Remembered between sessions (lib/uiState.js): which breakdown blocks the
   // user expanded/collapsed by hand.
@@ -1138,7 +1146,7 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
     ]
     const plan1Rows = planVersionRows(common, rowIdBase, 'plan1', plan1Top)
     rows.push(...plan1Rows)
-    if (showPlan0) {
+    if (includePlan0) {
       const plan0Top = budgetTopLineMonths(targetKey, targetId, 'plan0', yearNum, budgets)
       rows.push(...planVersionRows(common, rowIdBase, 'plan0', plan0Top))
       // The last row of Plan1's own group gets the lighter Plan1/Plan0
@@ -1498,7 +1506,7 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
     if (out.length > 0) out.at(-1).isVeryLastRow = true
     return out
     // eslint-disable-next-line react-hooks/exhaustive-deps -- planLineRows and everything it calls close over categories/tags/transactions/budgets/closedMonths/showPlan0/showBreakdowns/blockOverrides/showPlanung/lastYearClosedMonths/yearNum, all already current each render
-  }, [categories, tags, transactions, budgets, closedMonths, showPlan0, showBreakdowns, blockOverrides, showPlanung, lastYearClosedMonths, yearNum, accounts])
+  }, [categories, tags, transactions, budgets, closedMonths, includePlan0, showBreakdowns, blockOverrides, showPlanung, lastYearClosedMonths, yearNum, accounts])
 
   // The settle half of pendingFocusRef (see its own comment above) — fires
   // on every rowData change, no-ops instantly unless a focus claim is
@@ -2192,7 +2200,8 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
   const detailsOf = (row, months) => (row.targetKey === 'categoryId' ? actualIndex.details(row.targetId, months, row.checkTagIds) : [])
   const checkInfo = commentRow?.actuals ? buildCheck(commentRow, commentCell.colId) : null
 
-  // Phone (Nov 2026, Markus): one month at a time — VerlaufMonth.jsx, on the same rows.
+  // Phone (Nov 2026, Markus): one month at a time, or (Dec 2026) one category over the year —
+  // VerlaufMonth.jsx, on the same rows.
   if (narrow) {
     const today = new Date()
     const startMonth = yearNum === today.getFullYear() ? today.getMonth() + 1 : 1
@@ -2210,6 +2219,8 @@ export default function Verlauf({ year, initialFocus, onFocusChange, active = tr
           if (!openRowInKonten(row, `m${m}`)) window.alert('Für diesen Monat gibt es keine Buchungen.')
         }}
         onToggleBlock={setBlockExpanded}
+        plan={phonePlan}
+        onPlanChange={setPhonePlan}
         nameOf={(row) => row.breakdownLabel ?? tagName(row.renameTagId)}
       />
     )
