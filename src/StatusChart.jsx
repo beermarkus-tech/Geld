@@ -5,6 +5,7 @@ import { db } from './firebase'
 import { centsToEuro } from './lib/format'
 import { PACING_MODES, shortAmount, statusBars } from './lib/status'
 import { SUBCAT_ORDER } from './lib/categoryOrder'
+import { useNarrow } from './lib/useNarrow'
 
 // The Dashboard's "Status – where am I" chart (spec.md §3f): a bar per category normalised to
 // 12 months against the Plan1 budget. Geometry: lib/status.js.
@@ -14,6 +15,7 @@ const AXIS = 34
 const TOP = 26
 const PLOT_H = 380
 const LABEL_H = 130
+const BIG_CENTS = 200000 // 2.000 € yearly Plan1: the line between the two Ausgaben chips
 
 const PACING_LABEL = { 'fixed-profile': 'Fester Verlauf (Plan Monat für Monat)', 'yearly-rolling': 'Rollierend (Rest ÷ verbleibende Monate)' }
 const DARK = { expense: 'var(--color-computed)', income: 'var(--color-income)' }
@@ -23,15 +25,27 @@ const LIGHT = {
 }
 
 export default function StatusChart({ categories, budgets, yearSettings, transactions, yearNum, month }) {
-  const [side, setSide] = useState('all') // 'all' | 'fix' | 'expense' | 'income'
+  const [side, setSide] = useState('all') // 'all' | 'fix' | 'expense' (tablet) | 'big' | 'small' (phone) | 'income'
+  const narrow = useNarrow()
   const [selectedId, setSelectedId] = useState(null)
   const all = useMemo(
     () => statusBars({ categories: categories.filter((c) => !c.parentCategoryId || SUBCAT_ORDER.includes(c.name)), budgets, yearSettings, transactions, year: yearNum, month }),
     [categories, budgets, yearSettings, transactions, yearNum, month],
   )
-  // Dec 2026 (Markus): Fixkosten = only the Fixkosten (Planung's isFixkosten); Ausgaben = expenses without them.
-  const SHOW = { all: () => true, fix: (b) => b.fix, expense: (b) => b.side === 'expense' && !b.fix, income: (b) => b.side === 'income' }
-  const bars = all.filter(SHOW[side] ?? SHOW.all)
+  // Dec 2026 (Markus): Fixkosten = only the Fixkosten (Planung's isFixkosten); the expenses without them
+  // are one chip on the tablet and, on the phone only, split at a yearly budget of 2.000 € into two
+  // chips, so each fits on the small screen. A choice made on the other layout maps across.
+  const shown = !narrow && (side === 'big' || side === 'small') ? 'expense' : narrow && side === 'expense' ? 'big' : side
+  const variable = (b) => b.side === 'expense' && !b.fix
+  const SHOW = {
+    all: () => true,
+    fix: (b) => b.fix,
+    expense: variable,
+    big: (b) => variable(b) && b.annualCents >= BIG_CENTS,
+    small: (b) => variable(b) && b.annualCents < BIG_CENTS,
+    income: (b) => b.side === 'income',
+  }
+  const bars = all.filter(SHOW[shown] ?? SHOW.all)
   const selected = bars.find((b) => b.id === selectedId) ?? null
 
   const yMax = Math.max(12, Math.ceil(Math.max(0, ...bars.map((b) => b.actualH))))
@@ -49,7 +63,7 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
       key={id}
       type="button"
       onClick={() => setSide(id)}
-      className={`rounded-full border px-3 py-1 text-sm ${side === id ? 'border-[var(--color-computed)] bg-[var(--color-computed)] text-white' : 'border-[var(--color-border)] text-[var(--color-text-muted)]'}`}
+      className={`rounded-full border px-3 py-1 text-sm ${shown === id ? 'border-[var(--color-computed)] bg-[var(--color-computed)] text-white' : 'border-[var(--color-border)] text-[var(--color-text-muted)]'}`}
     >
       {label}
     </button>
@@ -65,7 +79,7 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
         <div className="ml-auto flex flex-wrap gap-2">
           {chip('all', 'Alle')}
           {chip('fix', 'Fixkosten')}
-          {chip('expense', 'Ausgaben')}
+          {narrow ? [chip('big', 'Ausgaben > 2.000 €'), chip('small', 'Ausgaben < 2.000 €')] : chip('expense', 'Ausgaben')}
           {chip('income', 'Einnahmen')}
         </div>
       </div>
@@ -113,6 +127,10 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
                   </text>
                   <text x={cx} y={y(0) - 5} textAnchor="middle" fontSize="10" fill="#fff">
                     {shortAmount(b.actualCents)}
+                  </text>
+                  {/* the yearly budget (Plan1), above the bar (Dec 2026, Markus) */}
+                  <text x={cx} y={y(Math.max(12, top)) - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--color-text)">
+                    {shortAmount(b.annualCents)}
                   </text>
                   <circle cx={cx} cy={y(b.dotH)} r="4.5" fill="var(--color-text)" />
                   <text

@@ -2836,3 +2836,11 @@ This corrects the previous entry. Markus set the chip rules:
 The bars carry a `fix` flag from `lib/status.js` and the old `FIXKOSTEN` name list is gone. +1 test (314). Harness: Alle = Hauskredit, Lebensmittel, Steuerausgaben, Krankenkasse, Tanken, then Gehalt, Kindergeld. Fixkosten shows 3 bars, Ausgaben 2, Einnahmen 2.
 
 **Open for Markus:** Rente has no Status bar, because it is the Abeille pot now and no longer a category, so the Fixkosten chip cannot show it. One option is a Rente bar built from the Rente pot: the plan would be the planned payments into the pot, the actual what has been paid in. That is awaiting his answer.
+
+## Session 40, continued — 2026-12-08 — Status: split Ausgaben chip (phone), budget above each bar (§3f)
+
+Markus dropped the idea of a Rente bar from the pot. **Built:**
+- On the phone (`useNarrow`) the Ausgaben chip becomes **Ausgaben > 2.000 €** and **Ausgaben < 2.000 €**. The line is a yearly Plan1 of 2.000 €, and exactly 2.000 € counts as "> 2.000". Fixkosten are still excluded. The tablet keeps the single Ausgaben chip, and a choice made on one layout maps across to the other.
+- On both layouts the yearly budget is printed in bold above every bar.
+
+Checked in the harness on Pixel 7 and at 1280 px. 314 tests, lint and build pass.
