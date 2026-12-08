@@ -2878,3 +2878,7 @@ Harness (Pixel 7, new `?s=verlauf` entry):
 - Name/year comments (colId `label`) are not shown on the phone.
 
 Harness: a comment was shown, edited, created on Prog, shown in the Kategorie view and deleted. The writes have the grid's ids. Lint and build pass.
+
+## Session 40, continued — 2026-12-08 — Verlauf phone: note where a figure is a sum
+
+Markus said that in the Kategorie view the input box is sometimes missing and only the figure shows. The cause: for a category with split lines in the chosen plan, "Gesamt" is the sum of its lines, and an Übergruppe chip is a sum too. Neither can be typed in, which matches the grid. A note above the months now says that and points to the chips of the single lines. **Open:** I could not confirm against his data that this is the case he hit. If the box also disappears for a category *without* split lines, he will report the category.

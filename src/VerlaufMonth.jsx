@@ -245,6 +245,13 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
           <p className="text-sm text-[var(--color-text-muted)]">Keine Zeilen.</p>
         ) : (
           <>
+            {!editable && (
+              <p className="rounded-md border border-dashed border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-muted)]">
+                {shown.rowLabel === 'Rollup'
+                  ? `${nameOf(shown)} ist die Summe seiner Zeilen – zum Ändern oben eine einzelne Zeile wählen.`
+                  : `${planLabel} von ${cat.name} ist hier die Summe der Aufschlüsselungszeilen – zum Ändern oben eine Zeile wählen.`}
+              </p>
+            )}
             {colHead('Monat')}
             <section className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
               {MONTHS.map((name, mi) => {
