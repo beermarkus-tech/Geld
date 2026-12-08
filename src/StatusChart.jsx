@@ -3,7 +3,7 @@ import { doc, setDoc } from 'firebase/firestore'
 
 import { db } from './firebase'
 import { centsToEuro } from './lib/format'
-import { PACING_MODES, shortAmount, statusBars } from './lib/status'
+import { FIXKOSTEN, PACING_MODES, shortAmount, statusBars } from './lib/status'
 import { SUBCAT_ORDER } from './lib/categoryOrder'
 
 // The Dashboard's "Status – where am I" chart (spec.md §3f): a bar per category normalised to
@@ -23,13 +23,13 @@ const LIGHT = {
 }
 
 export default function StatusChart({ categories, budgets, yearSettings, transactions, yearNum, month }) {
-  const [side, setSide] = useState('all') // 'all' | 'expense' | 'income'
+  const [side, setSide] = useState('all') // 'all' | 'nofix' | 'expense' | 'income'
   const [selectedId, setSelectedId] = useState(null)
   const all = useMemo(
     () => statusBars({ categories: categories.filter((c) => !c.parentCategoryId || SUBCAT_ORDER.includes(c.name)), budgets, yearSettings, transactions, year: yearNum, month }),
     [categories, budgets, yearSettings, transactions, yearNum, month],
   )
-  const bars = all.filter((b) => side === 'all' || b.side === side)
+  const bars = all.filter((b) => (side === 'nofix' ? !FIXKOSTEN.includes(b.name) : side === 'all' || b.side === side))
   const selected = bars.find((b) => b.id === selectedId) ?? null
 
   const yMax = Math.max(12, Math.ceil(Math.max(0, ...bars.map((b) => b.actualH))))
@@ -60,8 +60,9 @@ export default function StatusChart({ categories, budgets, yearSettings, transac
         <span className="text-sm text-[var(--color-text-muted)]">
           Stand nach Monat {month} (letzter in Verlauf abgehakter Monat) · Balkenhöhe = Monate des Jahresplans (Plan1)
         </span>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2">
           {chip('all', 'Alle')}
+          {chip('nofix', 'Ohne Fixkosten')}
           {chip('expense', 'Ausgaben')}
           {chip('income', 'Einnahmen')}
         </div>

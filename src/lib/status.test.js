@@ -39,11 +39,11 @@ describe('statusBars', () => {
     expect(b.dotH).toBeCloseTo(5)
     expect(b.redH).toBe(0)
   })
-  it('income is a bar of its own side, only closed months count, sorted most negative first, unplanned left out', () => {
+  it('income is a bar of its own side, only closed months count, sorted by yearly plan amount, largest first, unplanned left out', () => {
     const t = [tx(1, 'pay', 400000), tx(9, 'pay', 400000), tx(1, 'none', -100)]
     const bars = statusBars({ categories: cats, budgets, transactions: t, year: 2026, month: 8 })
-    expect(bars.map((x) => x.id)).toEqual(['food', 'cloth', 'pay'])
-    const pay = bars[2]
+    expect(bars.map((x) => x.id)).toEqual(['pay', 'food', 'cloth']) // 48k, 12k, 6k
+    const pay = bars[0]
     expect(pay.side).toBe('income')
     expect(pay.actualCents).toBe(400000) // September is after the marker
   })
