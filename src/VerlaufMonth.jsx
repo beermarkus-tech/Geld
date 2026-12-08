@@ -224,6 +224,10 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
               </button>
             </div>
           )}
+          {shown && shown.rowLabel !== 'Rollup' && shown === catPlan && catPlan.rowHasBreakdown && (
+            <p className="text-xs text-[var(--color-text-muted)]">Gesamt = Summe der Zeilen. Zum Ändern eine Zeile antippen:</p>
+          )}
+          {shown?.rowLabel === 'Rollup' && <p className="text-xs text-[var(--color-text-muted)]">{nameOf(shown)} = Summe seiner Zeilen. Zum Ändern eine einzelne Zeile antippen:</p>}
           {catLines.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {[{ rowId: null, label: 'Gesamt' }, ...catLines.map((l) => ({ rowId: l.rowId, label: nameOf(l), child: l.isChildLine }))].map((c) => (
@@ -245,13 +249,6 @@ export default function VerlaufMonth({ rows, year, initialMonth, closedMonths, o
           <p className="text-sm text-[var(--color-text-muted)]">Keine Zeilen.</p>
         ) : (
           <>
-            {!editable && (
-              <p className="rounded-md border border-dashed border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-muted)]">
-                {shown.rowLabel === 'Rollup'
-                  ? `${nameOf(shown)} ist die Summe seiner Zeilen – zum Ändern oben eine einzelne Zeile wählen.`
-                  : `${planLabel} von ${cat.name} ist hier die Summe der Aufschlüsselungszeilen – zum Ändern oben eine Zeile wählen.`}
-              </p>
-            )}
             {colHead('Monat')}
             <section className="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]">
               {MONTHS.map((name, mi) => {

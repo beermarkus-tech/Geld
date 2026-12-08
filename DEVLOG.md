@@ -2882,3 +2882,7 @@ Harness: a comment was shown, edited, created on Prog, shown in the Kategorie vi
 ## Session 40, continued — 2026-12-08 — Verlauf phone: note where a figure is a sum
 
 Markus said that in the Kategorie view the input box is sometimes missing and only the figure shows. The cause: for a category with split lines in the chosen plan, "Gesamt" is the sum of its lines, and an Übergruppe chip is a sum too. Neither can be typed in, which matches the grid. A note above the months now says that and points to the chips of the single lines. **Open:** I could not confirm against his data that this is the case he hit. If the box also disappears for a category *without* split lines, he will report the category.
+
+## Session 40, continued — 2026-12-08 — Verlauf phone: sum note moved into the header
+
+Markus sent four screenshots from 2027: Sonstige Einnahmen and Sparen Familie under Plan1 and Plan0. They confirm the cause. In 2027 Plan1 is still empty and has no split lines, so its inputs show. Plan0 has split lines (Geschenke/Gross-Up/…, and Ausgang/Eingang), so "Gesamt" there is their sum and has no input. The note was half hidden under the sticky header. It is now one short line in the header, directly above the line chips.
