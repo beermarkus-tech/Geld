@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { confirmedModel, isKnownQuickModel, quickFilterPasses, quickItems, suggestionsFor } from './quickFilter'
+import { amountCentsOf, confirmedModel, isKnownQuickModel, quickFilterPasses, quickItems, suggestionsFor } from './quickFilter'
 
 describe('quickFilterPasses()', () => {
   it('contains: case-insensitive and spaces count', () => {
@@ -60,5 +60,26 @@ describe('isKnownQuickModel()', () => {
     expect(isKnownQuickModel({ filterType: 'values', values: ['a'] })).toBe(true)
     expect(isKnownQuickModel({ filterType: 'number', type: 'equals', filter: 1 })).toBe(false)
     expect(isKnownQuickModel({ filterType: 'text', conditions: [] })).toBe(false)
+  })
+})
+
+describe('phone filter models (Dec 2026)', () => {
+  it('dates: inclusive ranges, any of several', () => {
+    const m = { filterType: 'dates', ranges: [['2026-11-01', '2026-11-30'], ['2026-09-01', '2026-09-30']] }
+    expect(quickFilterPasses(m, '2026-11-01')).toBe(true)
+    expect(quickFilterPasses(m, '2026-11-30')).toBe(true)
+    expect(quickFilterPasses(m, '2026-09-15')).toBe(true)
+    expect(quickFilterPasses(m, '2026-10-01')).toBe(false)
+    expect(isKnownQuickModel(m)).toBe(true)
+  })
+  it('amount: sign and bounds on the amount without sign', () => {
+    expect(amountCentsOf('-1.234,50 -1234,50')).toBe(-123450)
+    const m = { filterType: 'amount', sign: 'minus', min: 1000, max: 50000 }
+    expect(quickFilterPasses(m, '-12,00 -12,00')).toBe(true)
+    expect(quickFilterPasses(m, '12,00 12,00')).toBe(false)
+    expect(quickFilterPasses(m, '-5,00 -5,00')).toBe(false)
+    expect(quickFilterPasses(m, '-1.000,00 -1000,00')).toBe(false)
+    expect(quickFilterPasses({ filterType: 'amount', sign: 'plus', min: null, max: null }, '3,00 3,00')).toBe(true)
+    expect(isKnownQuickModel({ filterType: 'amount', sign: null, min: 100 })).toBe(true)
   })
 })

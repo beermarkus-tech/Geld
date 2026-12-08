@@ -40,6 +40,22 @@ export default function QuickFilter({ model, onModelChange, getValue, column, ap
 
   const modelRef = useRef(model)
   modelRef.current = model
+  // A model set from outside (the phone's filter chips, Quickview jumps) reaches this component only
+  // with its next render — after the grid has already filtered once with the old one. Filter again
+  // then. Changes made in this popup (ownChange) are already applied by the grid itself.
+  const ownChangeRef = useRef(false)
+  const firstRenderRef = useRef(true)
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false
+      return
+    }
+    if (ownChangeRef.current) {
+      ownChangeRef.current = false
+      return
+    }
+    api.onFilterChanged()
+  }, [model, api])
   function collectCandidates() {
     const out = []
     api.forEachNode((node) => {
@@ -86,6 +102,7 @@ export default function QuickFilter({ model, onModelChange, getValue, column, ap
     const next = confirmedModel({ ticked: tk, highlighted: h >= 0 ? its[h] : null, text: t })
     if (next) lastConfirmed.set(colId, { model: next, text: t, ticked: [...tk] })
     else lastConfirmed.delete(colId)
+    ownChangeRef.current = true
     onModelChange(next)
     close()
   }
@@ -175,6 +192,7 @@ export default function QuickFilter({ model, onModelChange, getValue, column, ap
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             lastConfirmed.delete(colId)
+            ownChangeRef.current = true
             onModelChange(null)
             close()
           }}

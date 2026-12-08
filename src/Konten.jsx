@@ -18,13 +18,14 @@ import { syncAgGridColorScheme } from './lib/gridColorScheme'
 import { withRemainder } from './lib/split'
 import { registerScreenCursor } from './lib/screenCursor'
 import QuickFilter from './QuickFilter'
-import { isKnownQuickModel } from './lib/quickFilter'
+import { isKnownQuickModel, quickItems } from './lib/quickFilter'
 import ui from './lib/uiState'
 import { visibleSum } from './lib/visibleSum'
 import { tagBalance, tagFilterMatchIds, tagFilterTotal, tagJahresende } from './lib/tagBalance'
 import { qualifiedTagName, tagColorVar, tagParent } from './lib/tagStyle'
 import { useTagActions, useTags } from './TagsProvider'
 import KontenCards from './KontenCards'
+import KontenPhoneBar from './KontenPhoneBar'
 import NewBookingSheet from './NewBookingSheet'
 import TagEditor from './TagEditor'
 import { useNarrow } from './lib/useNarrow'
@@ -2874,6 +2875,12 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
   // the search text (on the phone the search field filters the cards), and the view helpers.
   const [cardIds, setCardIds] = useState([])
   const [cardSearch, setCardSearch] = useState('')
+  const [phoneSort, setPhoneSortState] = useState(() => ui.get('konten', 'phoneSort', 'date-desc'))
+  const setPhoneSort = (v) => {
+    setPhoneSortState(v)
+    ui.set('konten', 'phoneSort', v)
+  }
+  const [columnFilterModel, setColumnFilterModel] = useState(() => readSavedFilterModel())
   const txById = useMemo(() => Object.fromEntries(transactions.map((t) => [t.id, t])), [transactions])
   const cardRows = useMemo(() => cardIds.map((id) => txById[id]).filter(Boolean), [cardIds, txById])
   const cardView = {
@@ -2881,12 +2888,64 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
     amount: betragValue,
     signedView: Boolean(filteredAccountId || filteredAllocationTargets),
     subcat: (id) => (id ? categoryName(id) : '—'),
+    subcatOf: (tx) => unterkategorieValue(tx),
     missing: (tx) => new Set(linesOf(tx).flatMap((l) => [...missingColumns(tx, l, needsCtx)])),
     searchText: (tx) =>
       [tx.displayLabel, tx.rawDescription, tx.detail, kontoValue(tx), unterkategorieValue(tx), kategorieValue(tx), tagsValue(tx), centsToEuro(betragValue(tx)), ...(tx.lines ?? []).map((l) => l.note)]
         .join(' ')
         .toLowerCase(),
   }
+  const cardSearchText = cardView.searchText
+  const shownCards = useMemo(() => {
+    const needle = cardSearch.trim().toLowerCase()
+    return needle ? cardRows.filter((tx) => cardSearchText(tx).includes(needle)) : cardRows
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cardSearchText is rebuilt every render; rows/search decide
+  }, [cardRows, cardSearch])
+  // The chips set the grid's own column filters, so phone and tablet share them.
+  function setColumnFilter(colId, model) {
+    const api = gridRef.current?.api
+    if (!api) return
+    const next = { ...api.getFilterModel() }
+    if (model) next[colId] = model
+    else delete next[colId]
+    api.setFilterModel(next) // QuickFilter.jsx filters again once it has received the new model
+  }
+  // The distinct entries of one column (as its header filter lists them), with how often they occur.
+  function valuesFor(colId) {
+    const api = gridRef.current?.api
+    if (!api) return []
+    const colDef = api.getColumnDef(colId)
+    const counts = new Map()
+    const add = (item) => counts.set(item, (counts.get(item) ?? 0) + 1)
+    api.forEachNode((node) => {
+      if (!node.data || node.data.__opening || node.data.__isLine) return
+      // Categories per line, so a split booking offers its lines' categories, not "(mehrere)" — the grid
+      // filters those lines one by one (categoryFilterActive).
+      if (colId === 'kategorie' || colId === 'unterkategorie') {
+        const lines = node.data.lines ?? []
+        if (lines.length === 0) add('—')
+        for (const l of lines) add(l.categoryId ? (colId === 'kategorie' ? groupName(l.categoryId) : categoryName(l.categoryId)) : '—')
+        return
+      }
+      const p = { data: node.data, node, colDef, api }
+      const raw = colDef?.filterValueGetter ? colDef.filterValueGetter(p) : colDef?.valueGetter ? colDef.valueGetter(p) : ''
+      for (const item of quickItems(colId, String(raw ?? ''))) add(item)
+    })
+    const groupOf = colId === 'unterkategorie' ? Object.fromEntries(categories.filter((c) => c.parentCategoryId).map((c) => [c.name, categoryName(c.parentCategoryId)])) : {}
+    return [...counts.entries()]
+      .map(([value, count]) => ({ value, count, hint: groupOf[value], label: value === '—' ? '– ohne Eintrag –' : undefined }))
+      .sort((a, b) => a.value.localeCompare(b.value, 'de', { numeric: true }))
+  }
+  const phoneAccountOptions = useMemo(
+    () =>
+      REPORTING_GROUPS.flatMap((group) =>
+        accounts
+          .filter((a) => a.reportingGroup === group && a.tracked !== false && a.group !== 'system')
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((a) => ({ id: a.id, label: a.name, hint: group })),
+      ),
+    [accounts],
+  )
   useEffect(() => {
     collectCards(gridRef.current?.api)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-collect when the phone layout or the grid appears
@@ -2968,7 +3027,36 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
 
   return (
     <div className="flex min-h-full flex-col gap-3 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-4">
+      {narrow && (
+        <KontenPhoneBar
+          year={year}
+          search={cardSearch}
+          onSearch={setCardSearch}
+          onNew={() => setNewBooking(newBookingDefaults())}
+          filterModel={columnFilterModel ?? {}}
+          setColumnFilter={setColumnFilter}
+          valuesFor={valuesFor}
+          accountOptions={phoneAccountOptions}
+          accountId={filteredAccountId ?? null}
+          accountLabel={filteredAccountId ? accountName(filteredAccountId) : accountFilter ? (tagById[accountFilter] ? qualifiedTagName(tagById[accountFilter], tagById) : accountFilter.startsWith('cat:') ? categoryName(accountFilter.slice(4)) : 'Filter') : null}
+          setAccountFilter={setAccountFilter}
+          needsChips={needsChips}
+          chipActive={chipActive}
+          onChip={(chip) => setIdFilter(chipActive(chip) ? null : new Set(chip.ids))}
+          showDeleted={showDeleted}
+          setShowDeleted={setShowDeleted}
+          sort={phoneSort}
+          setSort={setPhoneSort}
+          count={shownCards.length}
+          sumCents={filteredAccountId ? shownCards.reduce((sum, tx) => sum + (tx.deletedAt ? 0 : betragValue(tx)), 0) : null}
+          anyFilter={Boolean(accountFilter || anyColumnFilter || idFilter || cardSearch)}
+          onResetAll={() => {
+            resetFilters()
+            setCardSearch('')
+          }}
+        />
+      )}
+      <div className={narrow ? 'hidden' : 'flex flex-wrap items-center gap-4'}>
         {/* The account filter from spec.md §3a's filtering section — not the
             same as a column filter on Konto (see the note there): this shows
             every transaction touching the chosen account, either side, from
@@ -3371,8 +3459,9 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           the panel above is tall. */}
       {narrow && (
         <KontenCards
-          rows={cardRows}
+          rows={shownCards}
           search={cardSearch}
+          sort={phoneSort}
           view={cardView}
           tagById={tagById}
           showDaySums={Boolean(filteredAccountId)}
@@ -3406,6 +3495,7 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           onFilterChanged={(e) => {
             setAnyColumnFilter(e.api.isAnyFilterPresent())
             const model = e.api.getFilterModel()
+            setColumnFilterModel(model)
             setCategoryFilterActive(!!(model.kategorie || model.unterkategorie))
             ui.set('konten', 'filterModel', model)
           }}

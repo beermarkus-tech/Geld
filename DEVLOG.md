@@ -2814,3 +2814,7 @@ Markus approved the mockup (`mockups/mockup-konten-phone-cards.*`). **Built (SPE
 
 **Not reachable on the phone any more:** the grid's per-column header filters (search field, account filter and chips remain). If Markus misses one, a filter sheet could follow.
 
+## Session 40, continued — 2026-12-08 — Phone: filter chips and sorting for the card list
+
+Markus approved `mockups/mockup-konten-phone-filters.*`. **Built (SPEC §3a, CODEMAP):** `KontenPhoneBar.jsx` (chips Zeitraum/Konto/Kategorie/Unterkategorie/Empfänger/Tag/Betrag with sheets, sort, Andere, Gelöscht, count + "Alle Filter löschen"); chips write the grid's column filters, so the tablet shares them; new filter kinds `dates` and `amount` (`lib/quickFilter.js`, +2 tests); cards sort by date (day groups) or flat by amount/Empfänger/Kategorie. **Bug found and fixed on the way:** a filter model set from code reached `QuickFilter.jsx` only after the grid had filtered with the old one, so it was ignored until the next refresh — now the filter re-runs filtering when its model changes from outside (this also affects the existing programmatic filters, e.g. Quickview jumps; they now apply at once). Harness (Pixel 7): Jan → 0 cards, Dez → 4, Lebensmittel → 1, Steuern (split line) → the salary, Ausgaben ab 20 € → 2, DKB → 1, sort by largest expense, reset; tablet header filter still works. 313 tests, lint, build pass.
+

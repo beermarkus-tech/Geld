@@ -28,7 +28,7 @@ function dayLabel(iso, todayIso) {
 
 const MISSING_LABEL = { kategorie: 'Kategorie fehlt', unterkategorie: 'Kategorie fehlt', konto: 'Konto fehlt', betrag: 'Betrag prüfen', empfaenger: 'Empfänger fehlt', tags: 'Tag fehlt' }
 
-function Card({ tx, view, tagById, expanded, onToggle, onOpen, onDelete, onRestore, swipedId, setSwipedId }) {
+function Card({ tx, view, tagById, showDate, expanded, onToggle, onOpen, onDelete, onRestore, swipedId, setSwipedId }) {
   const lines = tx.lines ?? []
   const split = lines.length > 1
   const transfer = Boolean(tx.fromAccountId && tx.toAccountId)
@@ -106,6 +106,12 @@ function Card({ tx, view, tagById, expanded, onToggle, onOpen, onDelete, onResto
           </span>
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13.5px] text-[var(--color-text-muted)]">
+          {showDate && tx.date && (
+            <>
+              <span className="shrink-0">{`${tx.date.slice(8, 10)}.${tx.date.slice(5, 7)}.`}</span>
+              <span className="opacity-50">·</span>
+            </>
+          )}
           <span className="shrink-0">{view.konto(tx)}</span>
           {firstMissing && (
             <>
@@ -180,28 +186,38 @@ function Card({ tx, view, tagById, expanded, onToggle, onOpen, onDelete, onResto
   )
 }
 
-export default function KontenCards({ rows, search, view, tagById, showDaySums, onOpen, onDelete, onRestore }) {
+export default function KontenCards({ rows, search, sort = 'date-desc', view, tagById, showDaySums, onOpen, onDelete, onRestore }) {
   const [expanded, setExpanded] = useState(() => new Set())
   const [swipedId, setSwipedId] = useState(null)
   const [limit, setLimit] = useState(PAGE)
   const todayIso = new Date().toISOString().slice(0, 10)
 
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((tx) => view.searchText(tx).includes(needle))
-  }, [rows, search, view])
+  // `rows` arrive already filtered (search included) by Konten.
+  const filtered = rows
+  const byDate = sort === 'date-desc' || sort === 'date-asc'
 
-  // Newest day first; within a day the grid's order.
+  // By date: day groups (newest or oldest first; within a day the grid's order). Otherwise one flat,
+  // sorted list without day headings.
   const days = useMemo(() => {
+    if (!byDate) {
+      const key = {
+        'amount-asc': (a, b) => view.amount(a) - view.amount(b),
+        'amount-desc': (a, b) => view.amount(b) - view.amount(a),
+        label: (a, b) => (a.displayLabel || a.rawDescription || '').localeCompare(b.displayLabel || b.rawDescription || '', 'de'),
+        category: (a, b) => view.subcatOf(a).localeCompare(view.subcatOf(b), 'de'),
+      }[sort]
+      return [[null, key ? [...filtered].sort(key) : filtered]]
+    }
     const byDay = new Map()
     for (const tx of filtered) {
-      const key = tx.date ?? ''
-      if (!byDay.has(key)) byDay.set(key, [])
-      byDay.get(key).push(tx)
+      const k = tx.date ?? ''
+      if (!byDay.has(k)) byDay.set(k, [])
+      byDay.get(k).push(tx)
     }
-    return [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0))
-  }, [filtered])
+    const dir = sort === 'date-asc' ? -1 : 1
+    return [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? dir : a[0] > b[0] ? -dir : 0))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- view helpers are rebuilt every render; rows/sort decide
+  }, [filtered, sort, byDate])
 
   const toggle = (id) =>
     setExpanded((prev) => {
@@ -219,17 +235,20 @@ export default function KontenCards({ rows, search, view, tagById, showDaySums, 
     shown += visible.length
     const sum = txs.reduce((s, tx) => s + (tx.deletedAt ? 0 : view.amount(tx)), 0)
     blocks.push(
-      <section key={day || 'none'}>
-        <div className="mx-0.5 mb-1.5 mt-3.5 flex justify-between text-[13px] font-semibold text-[var(--color-text-muted)]">
-          <span>{dayLabel(day, todayIso)}</span>
-          {showDaySums && <span className="tabular-figure">{(sum > 0 ? '+' : '') + centsToEuro(sum)}</span>}
-        </div>
+      <section key={day ?? 'flat'} className={day === null ? 'pt-2' : undefined}>
+        {day !== null && (
+          <div className="mx-0.5 mb-1.5 mt-3.5 flex justify-between text-[13px] font-semibold text-[var(--color-text-muted)]">
+            <span>{dayLabel(day, todayIso)}</span>
+            {showDaySums && <span className="tabular-figure">{(sum > 0 ? '+' : '') + centsToEuro(sum)}</span>}
+          </div>
+        )}
         {visible.map((tx) => (
           <Card
             key={tx.id}
             tx={tx}
             view={view}
             tagById={tagById}
+            showDate={day === null}
             expanded={expanded.has(tx.id)}
             onToggle={toggle}
             onOpen={onOpen}
