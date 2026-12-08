@@ -70,6 +70,8 @@ At the start of any session:
 
 Markus is not a programmer — a solo "vibe coder" who builds by prompting AI and verifying results, not by writing or reading code himself. Never assume familiarity with programming concepts or terminology. Explain in plain terms before asking him to decide something technical. This applies to every session, not just spec-writing — including this one.
 
+**Work goes straight to `main`** (Markus, Dec 2026: "wir entwickeln nur auf Main" — his own app, he is the only user): commit and push finished, tested work to `main` without asking each time.
+
 **Always tell Markus the build number after every push to `main`** (his request, Sept 2026), so he can check the "Build N" badge in the app's bottom-right corner against it. N is the total commit count on `main` after the push (`git rev-list --count origin/main`, with full history fetched; the deploy uses `fetch-depth: 0`).
 
 ## Infrastructure setup — guide him through it, don't hand him a checklist

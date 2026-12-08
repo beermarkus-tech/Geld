@@ -2798,3 +2798,7 @@ Markus: does "Alle Barkonten" include Chèques Vacances? (yes — it is Barkonte
 
 **Open (awaiting Markus):** should tapping an existing booking on the phone also open this form for editing (today: grid only)? Should the grid's Betrag cell also accept "1.234,56"?
 
+## Session 40, continued — 2026-12-08 — Answers; merged to main
+
+Markus: the grid keeps refusing an amount without a Konto (and "1.234,56") — fine as it is, nothing to change. Work goes straight to `main` from now on (CLAUDE.md). Still open: should tapping an existing booking on the phone open the new form for editing?
+
