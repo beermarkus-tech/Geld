@@ -2802,3 +2802,9 @@ Markus: does "Alle Barkonten" include Chèques Vacances? (yes — it is Barkonte
 
 Markus: the grid keeps refusing an amount without a Konto (and "1.234,56") — fine as it is, nothing to change. Work goes straight to `main` from now on (CLAUDE.md). Still open: should tapping an existing booking on the phone open the new form for editing?
 
+## Session 40, continued — 2026-12-08 — Phone form: edit existing bookings, bigger
+
+Markus: double-tap on a booking should open the form; fonts and fields too small. **Built (SPEC §3a, CODEMAP):** on the phone a double-tap on any row opens `NewBookingSheet` for that booking ("Bearbeiten"; split bookings: no Kategorie/Tags fields, amount change goes to the last line; deleted rows don't open); the grid's own cell editing is off on the phone. Form: larger text (18 px fields, 48 px touch height), every field full width, `Listbox` `large` size (opened list scrolls into view), tag box enlarged via `.phone-form-tags`. Harness (Pixel 7): double-tap on a row → form with its values, 10,00 → 15,20 + Lebensmittel saved as −15,20 with one line; no grid editor opened. 311 tests, lint, build pass.
+
+**Proposed, not built (awaiting Markus):** a card list instead of the grid for Konten on the phone (see chat, Dec 8).
+

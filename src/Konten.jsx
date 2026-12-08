@@ -1000,9 +1000,43 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
   }
 
   // Phone (Dec 2026, Markus): "+ Neue Buchung" opens a form (NewBookingSheet.jsx) instead of an empty
-  // grid row; `newBooking` holds its starting values while it is open.
+  // grid row, and a double-tap on a booking opens the same form for it. `newBooking` holds the
+  // form's starting values while it is open (`editId` set when it edits an existing booking).
   const [newBooking, setNewBooking] = useState(null)
+  function openBookingSheet(data) {
+    const id = data?.__isLine ? data.__parent.id : data?.id
+    const tx = transactions.find((t) => t.id === id)
+    if (!tx || tx.deletedAt) return
+    const lines = tx.lines ?? []
+    setNewBooking({
+      editId: tx.id,
+      splitCount: lines.length > 1 ? lines.length : 0,
+      date: tx.date,
+      fromAccountId: tx.fromAccountId ?? null,
+      toAccountId: tx.toAccountId ?? null,
+      amountCents: tx.amountCents,
+      displayLabel: tx.displayLabel ?? '',
+      detail: tx.detail ?? '',
+      categoryId: lines.length === 1 ? (lines[0].categoryId ?? null) : null,
+      tagIds: lines.length === 1 ? (lines[0].tags ?? []) : [],
+    })
+  }
   function saveNewBooking(f) {
+    if (newBooking?.editId) {
+      const tx = transactions.find((t) => t.id === newBooking.editId)
+      if (tx) {
+        const next = { ...tx, date: f.date, fromAccountId: f.fromAccountId, toAccountId: f.toAccountId, amountCents: f.amountCents, displayLabel: f.displayLabel, detail: f.detail }
+        const lines = tx.lines ?? []
+        // Split bookings keep their lines (persistTx puts an amount change into the last one).
+        if (lines.length <= 1) {
+          const hasLine = lines.length === 1 || f.categoryId || f.tagIds.length > 0
+          next.lines = hasLine ? [{ note: f.detail, ...lines[0], amountCents: f.amountCents, categoryId: f.categoryId, tags: f.tagIds }] : []
+        }
+        persistTx(next)
+      }
+      setNewBooking(null)
+      return
+    }
     const id = `tx-manual-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`
     claimPendingFocus(id, 'date')
     setIdFilter((prev) => (prev ? new Set(prev).add(id) : prev))
@@ -3361,6 +3395,9 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           // separate clicks) opens a cell directly regardless of whether it
           // was already focused, so this doesn't reintroduce the original
           // three-click problem.
+          // Phone (Dec 2026, Markus): a double-tap opens the booking in the form instead of editing the cell.
+          suppressClickEdit={narrow}
+          onCellDoubleClicked={narrow ? (p) => openBookingSheet(p.data) : undefined}
           getRowId={(p) => p.data.id}
           onCellValueChanged={handleCellValueChanged}
           undoRedoCellEditingLimit={20}
@@ -3541,6 +3578,8 @@ export default function Konten({ year, onYearChange, onYearsChange, initialFocus
           recentTagValues={recentTagValues}
           onCreateTag={createTag}
           initial={newBooking}
+          editing={Boolean(newBooking.editId)}
+          splitCount={newBooking.splitCount ?? 0}
           onSave={saveNewBooking}
           onClose={() => setNewBooking(null)}
         />

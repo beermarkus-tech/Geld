@@ -35,7 +35,8 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 // operate on the filtered list, not the full one. `selected`'s own display
 // name always reads the full, unfiltered `options`, regardless of whatever
 // search text happens to be typed at the time.
-const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options, disabled, placeholder, searchable = false, inline = false }, ref) {
+// `large` (Dec 2026): bigger text and touch targets — the phone booking form (NewBookingSheet.jsx).
+const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options, disabled, placeholder, searchable = false, inline = false, large = false }, ref) {
   const [open, setOpen] = useState(false)
   const [highlight, setHighlight] = useState(0)
   const [searchText, setSearchText] = useState('')
@@ -156,6 +157,11 @@ const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options,
     return () => el.removeEventListener('keydown', onKeyDown)
   }, [disabled, open, highlight, visibleOptions, value, onChange, onEnter, searchable, searchText])
 
+  // In the phone form an opened list near the bottom would hang below the screen: scroll it into view.
+  useEffect(() => {
+    if (open && large) listRef.current?.parentElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [open, large])
+
   return (
     <div className={inline ? 'relative inline-block' : 'relative'}>
       <button
@@ -166,7 +172,9 @@ const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options,
         className={
           inline
             ? 'flex min-w-[16rem] items-center justify-between gap-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-left text-sm disabled:opacity-50'
-            : 'mt-0.5 flex w-full items-center justify-between gap-1 rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-left text-sm disabled:opacity-50'
+            : large
+              ? 'mt-1 flex min-h-12 w-full items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-left text-lg disabled:opacity-50'
+              : 'mt-0.5 flex w-full items-center justify-between gap-1 rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-2 py-1 text-left text-sm disabled:opacity-50'
         }
       >
         <span className={selected || inline ? undefined : 'text-[var(--color-text-muted)]'}>
@@ -186,10 +194,10 @@ const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options,
                 setHighlight(0)
               }}
               placeholder="Suchen…"
-              className="w-full border-b border-[var(--color-border)] bg-transparent px-2 py-1 text-sm"
+              className={`w-full border-b border-[var(--color-border)] bg-transparent ${large ? 'px-3 py-2.5 text-lg' : 'px-2 py-1 text-sm'}`}
             />
           )}
-          <ul ref={listRef} className="max-h-48 overflow-auto text-sm">
+          <ul ref={listRef} className={large ? 'max-h-80 overflow-auto text-lg' : 'max-h-48 overflow-auto text-sm'}>
             {visibleOptions.map((o, idx) => (
               <li key={o.id || '(leer)'}>
                 <button
@@ -204,7 +212,7 @@ const Listbox = forwardRef(function Listbox({ value, onChange, onEnter, options,
                     commit(idx)
                   }}
                   className={
-                    'block w-full px-2 py-1 text-left ' +
+                    (large ? 'block w-full px-3 py-2.5 text-left ' : 'block w-full px-2 py-1 text-left ') +
                     (idx === highlight ? 'bg-[var(--color-computed)] text-white' : 'hover:bg-[var(--color-bg)]')
                   }
                 >

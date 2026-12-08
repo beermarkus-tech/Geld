@@ -269,3 +269,26 @@ body {
     display: none;
   }
 }
+
+/* The phone booking form's tag box (NewBookingSheet.jsx, Dec 2026): TagEditor is built for grid
+   popups; inside the form it gets thumb-sized text and rows. */
+.phone-form-tags input {
+  font-size: 1.125rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.phone-form-tags li > button {
+  font-size: 1.0625rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.phone-form-tags ul {
+  max-height: 18rem;
+}
+.phone-form-tags button.rounded {
+  font-size: 1rem;
+  padding: 0.45rem 0.8rem;
+}
+.phone-form-tags > div {
+  min-width: 0 !important;
+}
